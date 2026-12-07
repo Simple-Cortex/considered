@@ -1,6 +1,6 @@
 {
   "$schema": "considered-runtime-manifest/v1",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Authority for installed skill files. Everything listed here is included in the runtime skill package. Everything not listed is excluded.",
   "include": [
     "SKILL.md",
@@ -9,6 +9,9 @@
     "LICENSE",
     "bin/considered.mjs",
     "scripts/lib/rules.mjs",
+    "scripts/lib/native.mjs",
+    "scripts/doctor.mjs",
+    "scripts/ci-check.mjs",
     "scripts/wizard-plan.mjs",
     "scripts/lint-contract.mjs",
     "scripts/lint-source.mjs",
@@ -28,6 +31,7 @@
     "assets/decks/*.json",
     "assets/templates/*.md",
     "assets/templates/*.json",
+    "assets/templates/*.yml",
     "assets/principles-index.json",
     "references/*.md",
     "skills/*/SKILL.md",

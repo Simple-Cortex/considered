@@ -363,7 +363,7 @@
       "id": "LOOP-02",
       "name": "Compressed chain minimum",
       "severity": "S2",
-      "check": "If code is demanded immediately, an abbreviated A2, A4, A5, A6 precedes it.",
+      "check": "If code is demanded immediately, an abbreviated job record (jobs), then A2, A4, A5, A6 precede it.",
       "fix": "Emit the compressed chain above the code.",
       "checker": "contractPrecedesCode"
     },

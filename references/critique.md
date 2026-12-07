@@ -35,6 +35,7 @@ Run passes in order. Stop and return early if a pass produces an `S1` finding th
 - Accent color used at most twice? (`HIER-04b`)
 - Proximity ratio satisfied in every zone? (`HIER-07`)
 - Grayscale test passes? (`HIER-11`)
+- At 1440x900 and 390 wide, is the whole P0 answer visible on arrival, with no fixed or sticky bar covering any of it, and does a count of differences or flags name at least the first one beside it? Either failure is S2. (`HIER-05`)
 
 ### Pass 4: Action
 - Every action has a scope and a tier? (`ACT-02`)
@@ -45,6 +46,7 @@ Run passes in order. Stop and return early if a pass produces an `S1` finding th
 - No destructive action as default primary? (`ACT-08`)
 - Destructive actions separated from constructive ones? (`ACT-15`)
 - All states defined, no silent disabling? (`ACT-16`, `ACT-17`)
+- Does any action put another person's name on a place or record without that person's accept step, or let the actor pass a qualification gate by ticking a box? Either is S2: the surface shows cover nobody agreed to. (`ACT-02`)
 
 ### Pass 5: Content
 - User vocabulary throughout, no schema leaks? (`CONT-01`)
@@ -61,6 +63,8 @@ Run passes in order. Stop and return early if a pass produces an `S1` finding th
 - Success and confirmation copy claims only what the mechanism verifiably does? (`HON-04`)
 - Assistive text asserts nothing beyond the visible copy? (`HON-05`)
 - No design rationale, restated builder constraint, or completeness meta-claim rendered as copy? (`HON-06`)
+- When the Job trace says `record: hypothesis` (including an owner interview), every product behaviour the copy, examples, demo captions, and sample data state traces to the brief or `PRODUCT.md`, never to the job record? List each behaviour and its source; one with no source is S2. (`JOB-12`)
+- When the packet has no Job trace on an existing surface reviewed alone, report `JOB-13` (S3, surface reviewed without a job record). It does not block the review.
 
 ### Pass 6: States and edges
 - Loading, empty first-use, empty filtered, partial, stale, error, no permission, too much data all specified? (`STATE-01`)

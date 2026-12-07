@@ -8,7 +8,7 @@ Considered turns the chain a senior product designer uses into durable artifacts
 human decision -> questions -> zones -> hierarchy -> action scopes -> composition -> independent review
 ```
 
-When research or a requested job is available, an optional `jobs` stage runs first and the chain reads `jobs -> frame -> structure -> compose -> critique -> document`. It turns interview notes, tickets, or observations into a product-level job record (`.considered/JOBS.md`) that separates evidenced claims from hypotheses, so `frame` ranks its questions from an observed need instead of a guessed one. A run that skips it is still complete.
+The `jobs` stage is required and runs before `frame`: `init -> jobs -> frame -> structure -> compose -> critique -> document`. It turns interview notes, tickets, or observations, or an owner interview when there is no research, into a product-level job record (`.considered/JOBS.md`) that separates evidenced claims from hypotheses, so `frame` ranks its questions from a stated need instead of a guessed one. A hypothesis record chooses and orders what a surface shows; it never adds a fact.
 
 It is for consequential UI work where a wrong information structure, focal point, or action treatment changes what a person can decide or do. It intentionally skips isolated copy, spacing, and token fixes with no structural impact.
 
@@ -53,7 +53,7 @@ write its artifact before the next may start:
 | Phase | What the agent does | Durable output |
 | --- | --- | --- |
 | `init` | Records what the product is, for whom, and what it must never do | `.considered/PRODUCT.md` |
-| `jobs` (optional) | Turns research into a product-level job record: who performs the job, the outcome they want, what would make the design wrong | `JOBS.md` |
+| `jobs` | Turns research, or an owner interview when there is none, into a product-level job record: who performs the job, the outcome they want, what would make the design wrong | `JOBS.md` |
 | `frame` | Names the human decision the surface serves, inventories the questions it must answer, ranks them | `FRAME.md` |
 | `structure` | Receives an assigned structural hand (see below), maps zones, hierarchy tiers, and action scopes, and signs a contract | `STRUCTURE.md`, `CONTRACT.md` |
 | `compose` | Builds the surface inside that contract | the target surface or a portable spec |
@@ -341,6 +341,87 @@ before. The subskills duplicate no protocol: each names its required input, dura
 `references/workflow.md` section and templates to read, and its single blocking condition, then
 points at the normative files.
 
+## Set up in a repo
+
+Install the skill first, as described above. Then check the setup, add the optional Rust companion, run `init`, and add the CI check.
+
+### Check the setup
+
+```bash
+node <skill folder>/scripts/doctor.mjs
+```
+
+Add `--format json` for machine-readable output. `doctor` checks:
+
+- Node 20 or newer.
+- The skill version. Add `--check-updates` to compare it with the latest tag.
+- The Rust companion.
+- Playwright, only if you use screenshot capture.
+- `.considered/PRODUCT.md`.
+- `.considered/JOBS.md`. It is required once any `FRAME.md` exists, and `doctor` warns when its `Revisit by:` date has passed.
+- The CI check.
+
+Each failed check prints a fix. `doctor` exits 1 only when a required check fails. A warning leaves the exit code at 0.
+
+### Install the Rust companion (optional)
+
+`considered-rs` is a faster implementation of the same checks. Results are the same without it. When it is missing, one line appears at most once a day. Set `CONSIDERED_QUIET_NATIVE=1` to silence it. Set `CONSIDERED_RS_BIN` to point at a binary in a custom location.
+
+Prebuilt archives are attached to each GitHub release:
+
+| Platform | Target |
+| --- | --- |
+| macOS, Apple silicon | `aarch64-apple-darwin` |
+| macOS, Intel | `x86_64-apple-darwin` |
+| Linux, x64 | `x86_64-unknown-linux-gnu` |
+| Linux, arm64 | `aarch64-unknown-linux-gnu` |
+| Windows, x64 | `x86_64-pc-windows-msvc` (a `.zip`) |
+
+On macOS and Linux, pick your target and run:
+
+```bash
+mkdir -p ~/.local/bin && curl -fsSL https://github.com/Simple-Cortex/considered/releases/download/v0.10.0/considered-rs-<target>.tar.gz | tar -xz -C ~/.local/bin
+```
+
+`doctor` prints the exact command for your machine. If you have a Rust toolchain, you can build it instead:
+
+```bash
+cargo install --git https://github.com/Simple-Cortex/considered --tag v0.10.0 considered-cli
+```
+
+### First run
+
+Ask the agent to run `init`. It:
+
+1. Writes `.considered/PRODUCT.md`.
+2. Runs `doctor` and relays any fixes.
+3. Starts `jobs`. With no research, this is an owner interview of seven questions. The job statements it writes are labelled as the owner's view, not customer evidence.
+4. Offers to add the CI check.
+
+### Stage order
+
+`init`, `jobs`, `frame`, `structure`, `compose`, `critique`, `document`.
+
+`jobs` is required. When research arrives, revisit the job record. Job ids stay stable, and replaced jobs are marked retired.
+
+### Add the CI check
+
+Copy `assets/templates/considered-ci.yml` to `.github/workflows/considered.yml`, or add this step to a workflow:
+
+```yaml
+- uses: Simple-Cortex/considered@v0
+  with:
+    mode: fail   # or warn while adopting
+```
+
+The check confirms that:
+
+- `JOBS.md` is present and free of S1 and S2 leads.
+- Each `FRAME.md` job trace cites jobs that exist. Retired jobs warn.
+- Each `REVIEW.json` meets the ship gate.
+
+Results appear in the run summary, with a fix for each problem. No model runs in CI.
+
 ## Five-minute workflow
 
 1. Put the skill in your host's skill directory and ask the agent to run `considered init` for a project or `considered frame` for a named surface.
@@ -425,7 +506,7 @@ npm run eval -- --condition considered --evaluation-id m0-001 --out evals/result
 
 ## Status
 
-**v0.9.1.** The corpus is at 204 rules (167 → 204 since v0.3.0, every mint evidence-driven and documented in `CHANGELOG.md`), the blind gold-standard panel pipeline is included, and the ship gate is calibrated against the first evaluation's review distribution. The workflow, deterministic direction assignment, validators, independent-review packet, fixtures, and matched evaluation harness are included, and both complete matched evaluations have been collected, blind-reviewed, and validated: `m0-001` (the honesty deficit found and named) and `m0-002` (the deficit closed at parity while the preference margin held). Both records — metrics, all sixty anonymized review forms, and every harness incident — are published in `evals/results/m0-001/` and `evals/results/m0-002/`. The Rust accelerator serves validated contract, gate, inventory, lint, asset-validation, roll, lifecycle, and compact-output shapes; malformed legacy grammar stays on the byte-compatible Node fallback. The versioned [engine capability matrix](assets/templates/engine-capabilities.json) is the authority for selection and exceptions.
+**v0.10.0.** The corpus is at 206 rules (167 → 206 since v0.3.0, every mint evidence-driven and documented in `CHANGELOG.md`), the blind gold-standard panel pipeline is included, and the ship gate is calibrated against the first evaluation's review distribution. The workflow, deterministic direction assignment, validators, independent-review packet, fixtures, and matched evaluation harness are included, and both complete matched evaluations have been collected, blind-reviewed, and validated: `m0-001` (the honesty deficit found and named) and `m0-002` (the deficit closed at parity while the preference margin held). Both records — metrics, all sixty anonymized review forms, and every harness incident — are published in `evals/results/m0-001/` and `evals/results/m0-002/`. The Rust accelerator serves validated contract, gate, inventory, lint, asset-validation, roll, lifecycle, and compact-output shapes; malformed legacy grammar stays on the byte-compatible Node fallback. The versioned [engine capability matrix](assets/templates/engine-capabilities.json) is the authority for selection and exceptions.
 
 ## Attribution
 

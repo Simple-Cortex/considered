@@ -32,9 +32,9 @@ Paste the current values or an exact snapshot below. Do not include draft ration
 <paste decision, mode, question inventory, object model, assumptions, and blockers>
 ```
 
-### Job trace (include only when FRAME.md has one)
+### Job trace (from FRAME.md; write `none` only for a review-only request on an existing surface with no job record, which `critique` reports as `JOB-13`)
 
-Copy the Job trace block verbatim: performer, stage, outcomes served with their statements and measures, anti-needs, arrival state, and exit state. Do not include the evidence ledger, quotes, or the jobs rationale. The reviewer judges whether the surface advances the named outcomes for the named performer and stage, not whether the research was right.
+Copy the Job trace block verbatim: record state (`evidenced` or `hypothesis`), performer, stage, outcomes served with their statements and measures, anti-needs, arrival state, and exit state. On a hypothesis record the reviewer checks that no stated behaviour comes from the job record (`JOB-12`). Do not include the evidence ledger, quotes, or the jobs rationale. The reviewer judges whether the surface advances the named outcomes for the named performer and stage, not whether the research was right.
 
 ### Structure
 

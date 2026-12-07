@@ -28,7 +28,7 @@ the alternatives rejected, and the evidence behind each choice.
 
 ## Outcomes served
 
-Only when a Job trace exists in `FRAME.md`. Otherwise omit this section.
+From the Job trace in `FRAME.md`.
 
 | Outcome | Statement | Measure | Signal | Acceptance check | Confidence |
 | --- | --- | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Post-ship: if the measure does not move, reopen `jobs` and record the failed `O#
 
 ## Build hand-off
 
-Optional. Write only when `.considered/JOBS.md` exists and the owner requests a hand-off. This is design-led, not a PRD.
+Write only when the owner requests a hand-off. This is design-led, not a PRD.
 
 **Problem:** `<the job story>`
 **Solution:** `<the surface, from the contract>`

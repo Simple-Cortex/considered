@@ -1,31 +1,32 @@
 # Jobs
 
-Purpose: normative protocol for the optional `jobs` command. It turns evidence about people into a product-level job record that `frame` can draw from, so ranked questions trace to an observed need instead of a guessed one.
+Purpose: normative protocol for the `jobs` command, a required stage of the chain. It turns evidence about people, or an owner interview when there is no research, into a product-level job record that `frame` draws from, so ranked questions trace to a stated need instead of a guessed one.
 
-Contents: when to run, the two record states, the evidence ledger, the jobs gate, statement grammar, the job map, outcomes, job dimensions, anti-needs, forces and alternatives, priority, scope ledger, surface candidates, handoff to `frame`, red flags, rule catalog.
+Contents: when to run, the two record states, the evidence ledger, the jobs gate, the jobs interview, statement grammar, the job map, outcomes, job dimensions, anti-needs, forces and alternatives, priority, scope ledger, surface candidates, handoff to `frame`, revisits, red flags, rule catalog.
 
-How to use this file: `jobs` reads it top to bottom. `frame` reads §11–§11b when `.considered/JOBS.md` exists. The reviewer reads §13 only when a finding concerns rendered claims about people. Do not load it while composing.
+How to use this file: `jobs` reads it top to bottom. `frame` reads §11–§11b. The reviewer reads §13 only when a finding concerns rendered claims about people. Do not load it while composing.
 
 ---
 
 ## 1. When `jobs` runs
 
-`jobs` is upstream of `frame` and outside the minimum chain. `LOOP-02` is unchanged: a run that skips `jobs` is complete.
+`jobs` is required and sits upstream of `frame`: `init → jobs → frame → structure → compose → critique → document`. `LOOP-02`'s minimum chain includes it: a run with no `.considered/JOBS.md` is not complete.
 
-Run `jobs` when one of these is true:
+`frame` with no `.considered/JOBS.md` routes to `jobs` first. The one exception is a review-only request on an existing surface. There `critique` runs, and it reports the missing record as `JOB-13` (S3, "surface reviewed without a job record"). It does not block.
 
-1. The user asks what to build, which feature to prioritize, why a product is not adopted, or how to design onboarding, pricing, or a new product around real needs.
-2. The user supplies interview notes, transcripts, support tickets, survey exports, call recording summaries, or observation notes.
-3. `init` cannot fill the `PRODUCT.md` decision context from evidence, or the `frame` brief gate loop has asked twice and PS1, PS4, PS5, or PS8 is still 0.
-4. The product is mandated (government, enterprise-assigned, compliance-required). Use the variant in `references/jobs-mandated.md`.
+There are three ways in, and all of them write the same record:
 
-Skip `jobs` when a current `FRAME.md` already cites evidence for its decision, when the request is review-only, or when the change moves no decision, task, structure, or priority (then the whole skill does not apply).
+1. **Research supplied** (interview notes, transcripts, support tickets, survey exports, call summaries, observation notes): score the ledger (§4). The result is `record: evidenced` or `record: hypothesis`.
+2. **Mandated product** (government, enterprise-assigned, compliance-required): use the variant in `references/jobs-mandated.md`.
+3. **No research:** run the jobs interview (§4c). The result is `record: hypothesis`.
+
+The record must exist even when the request is narrow. A run that moves no decision, task, structure, or priority does not use this skill at all, so there is no "skip jobs" path inside it.
 
 `jobs` is product-level. One `.considered/JOBS.md` serves every surface. A second job performer gets a second map inside the same file, never a merged one.
 
 ### Right-sizing
 
-Pick the form before writing:
+Pick the form before writing (a record built from an owner interview is usually light):
 
 - **Light** (`form: light`): one performer, the job story, outcomes, and anti-needs. About one page.
 - **Full** (`form: full`): adds the map, forces, survey score, and scope ledger.
@@ -41,6 +42,8 @@ Every `JOBS.md` declares its state in the header:
 | `record: evidenced` | jobs-score ≥ 6 of 12, with `observed` or `measured` rows from at least three distinct performers or sources. A score ≥ 6 with fewer than three observed sources is `evidenced` only with `user-accepted` and the gap named; otherwise `hypothesis`. | `frame` scores PS1, PS4, PS5, PS8 from the record without a cap |
 | `record: hypothesis` | jobs-score < 6, or evidence is `estimate` or `reported` only, or score ≥ 6 with fewer than three observed sources and no user-accepted record | every job carries `confidence: assumed` and a validation question `RQ#` with a gap type; PS1, PS4, PS5, PS8 citing the record cap at 1; nothing from it renders as a claim about people (`HON-01`, `JOB-08`) |
 
+A record built from an owner interview is always `hypothesis`: its source rows are `elicited (owner)` (§3), which count as reported, never as observed.
+
 Below 6 of 12, the default is `record: hypothesis`. `user-accepted` remains only for evidenced records the user chooses to proceed with despite a named gap.
 
 A hypothesis record may drive `frame`. Arrival and exit states inherit the record's confidence. From a hypothesis record, the arrival state holds only situational facts (what the person brings, where, when); any feeling stays an `A#` and never drives a `harden` requirement as given. Acceptance checks built on a hypothesis arrival state are labelled `hypothesis`. An `A#` from a hypothesis record never lowers the prominence or position of a supplied fact; it may order facts, never hide one. A post-ship miss then records whether the arrival state was assumed.
@@ -53,6 +56,7 @@ Every claim about people in `JOBS.md` cites an `E#` row. Write the ledger first;
 | --- | --- | --- | --- |
 | `observed` | Verbatim words or a directly recorded behavior from a named source (transcript line, session recording, analytics event with a named query, ticket text) | yes | no (qualitative) |
 | `reported` | Secondhand account: a stakeholder, a sales note, a support summary, a policy owner describing users | half weight: caps a dimension at 1 | no |
+| `elicited (owner)` | The owner's answer to a jobs interview question (§4c). It counts as `reported`, never as `observed`. | half weight: caps a dimension at 1, can never reach the evidenced threshold alone | no |
 | `measured` | Survey or instrumented data with a stated n and collection method | yes | yes |
 | `estimate` | Team judgment with no source. Allowed, labeled, and listed as `A#` | no | no |
 | `synthetic` | Generated by a model, a simulated interview, or an invented persona | no, never | no, never |
@@ -63,9 +67,10 @@ Rules for the ledger (`JOB-03`, `JOB-04`, `JOB-05`):
 
 - Quotes are verbatim and carry a source id and locator (`P3, 00:14:22` or `ticket 4471`). A paraphrase is labeled `paraphrase` and drops to `reported`.
 - Replace names, emails, case numbers, and exact locations with participant ids before writing. The ledger records who said it by role, not by identity.
-- Keep divergent evidence. When two performers disagree, record both rows and name the split; do not average people. `frame` turns each named split into one surface behaviour (who sees it, who may do it) in a 'Where the evidence disagrees' table, or carries it as an `A#`. With two or more performers, the object model says whose record each changing action may touch (own, any, or coordinator override).
+- Keep divergent evidence. When two performers disagree, record both rows and name the split; do not average people. `frame` turns each named split into one surface behaviour (who sees it, who may do it) in a 'Where the evidence disagrees' table, or carries it as an `A#`. With two or more performers, the object model says whose record each changing action may touch (own, any, or coordinator override). An action that puts another person's name on a place, task, or record touches that person's record: it waits for their accept step (or a coordinator's), and "no approval step" removes only the approver, never the recipient. A qualification that gates a role is checked against a record the actor cannot set for themselves (a labelled sample roster will do); a box the actor ticks is not a check, so show the gate as unverified instead.
 - A quote that cannot be found in the supplied source is deleted, not softened. A fabricated quote is an S1 finding. When the sources are files on disk, run `node <skill-dir>/bin/considered.mjs jobs lint .considered/JOBS.md --sources <dir>`; it reports every quoted row it cannot find verbatim. Without files, label the check `check: blocked`.
 - An `estimate` row states the agent's reading in plain prose. It never puts words in a performer's mouth: no quoted voices, no invented first-person lines ("Diner: 'I want…'"); a quoted UI label or term is fine. An invented voice is a fabricated quote whatever its label (`JOB-04`).
+- An owner answer is an `elicited (owner)` row. The locator is the question number (`owner interview Q3`). Quote the owner's words or label the row `paraphrase`. It never carries the status `observed` or `measured`, and a record whose only rows are elicited stays `record: hypothesis`.
 - Delete template rows you did not fill. A row with an empty quote is not evidence.
 - Synthetic material may seed an interview plan. It never becomes an `E#` row with any status but `synthetic`, and nothing cites it as support.
 
@@ -86,14 +91,14 @@ A `reported`-only dimension scores at most 1. A dimension supported only by `est
 
 ### Jobs gate loop
 
-A record below 6 of 12 is not yet an evidenced job record. The deliverable is evidence, a hypothesis record, or an interview plan.
+A record below 6 of 12 is not yet an evidenced job record. The deliverable is evidence, a hypothesis record, or an interview plan. The stage is never skipped: `frame` needs a record.
 
 1. Present the total, the dimensions at 0 or 1, and what each gap would change downstream (which `frame` dimensions it would leave unscored).
-2. Offer three routes: (a) the user supplies or points to existing evidence, asked as one numbered batch of at most three requests ordered by the gap they close; (b) write `record: hypothesis` (the default below 6), mapping assumed jobs and outcomes each labelled `estimate` and tied to an `RQ#`; or (c) write `.considered/INTERVIEW-PLAN.md` from `assets/templates/INTERVIEW-PLAN.md` and stop.
+2. Offer four routes: (a) the user supplies or points to existing evidence, asked as one numbered batch of at most three requests ordered by the gap they close; (b) run the jobs interview (§4c) when there is no research and an owner can answer, which writes `record: hypothesis` with `elicited (owner)` rows (the default when nothing else arrives); (c) write `record: hypothesis` from the brief alone, mapping assumed jobs and outcomes each labelled `estimate` and tied to an `RQ#`; or (d) write `.considered/INTERVIEW-PLAN.md` from `assets/templates/INTERVIEW-PLAN.md` for outside research, alongside a hypothesis record.
 3. Each request in a batch carries the agent's **recommended answer**, worded so "yes" accepts it, plus what it unblocks. A recommended answer about *people* is always `estimate`: "yes" records an assumption, never evidence.
 4. Re-score after any new evidence.
 5. If the score reaches 6 or above but with fewer than three distinct observed sources, record `jobs-score: <n>/12 (user-accepted)` and carry each 0-scored dimension as an `A#` with its impact and validation path. `frame` inherits those `A#` rows. `user-accepted` applies only to evidenced records (score ≥ 6); below 6 the only routes are hypothesis or interview plan.
-6. If no new evidence arrives and the score remains below 6, write `record: hypothesis`, map assumed jobs and outcomes each labelled `estimate`, and assign each gap an `RQ#` with a gap type (see §4b).
+6. If no new evidence arrives and the score remains below 6, run the jobs interview (§4c) or, with no owner to ask, write `record: hypothesis`, map assumed jobs and outcomes each labelled `estimate`, and assign each gap an `RQ#` with a gap type (see §4b).
 7. Never map outcomes below 6 without a recorded hypothesis state or user-accepted score. An unrecorded low score is the same defect as an invented quote.
 
 ### 4b. Gap types
@@ -108,6 +113,30 @@ Each gap or `RQ#` is typed by how it resolves:
 | `task` | Access or a data pull first | "How many support tickets mention X?" → request the export |
 
 The agent never asks the user for a fact it can look up. A `desk` gap the agent can resolve is not a gap; resolve it before presenting the batch.
+
+### 4c. The jobs interview
+
+Use when there is no research. The owner answers, the skill drafts, the owner decides. The output is `record: hypothesis`.
+
+Ask these seven questions as one numbered batch, in plain text if the host has no structured question interface (`questions: text`, `references/workflow.md` §5):
+
+1. When does the need come up? Describe the last time: where the person was, what had just happened, what triggered it.
+2. What is the struggle? What goes wrong or costs them time, money, or standing in that moment.
+3. What do people do today instead? A tool, a spreadsheet, a person they ask. Doing nothing is always an option; say if that is what most do.
+4. What does "done" look like? What would make them say it worked.
+5. What worries stop a switch? Cost, effort, risk, habit, what others will think.
+6. Who else is involved or decides? Who approves, pays, uses, or is affected.
+7. What would prove us wrong? What would you see if this is not the problem people have.
+
+Then draft 2 to 5 candidate job statements, each in the form "When ..., I want to ..., so I can ...". Each carries a functional line, a social line, an emotional line, and a `Wrong if:` line (`JOB-11`). Present them to the owner, who confirms, edits, or ranks them. The confirmed top candidate becomes the Main job; the rest become related jobs or are dropped.
+
+Record the answers as the evidence ledger:
+
+- One `elicited (owner)` row per answer, locator `owner interview Q1` to `Q7`. These rows cap every dimension they support at 1 and never meet the evidenced threshold alone.
+- Write `record: hypothesis`. Every job carries `confidence: assumed` and an `RQ#` naming what real research would confirm, typed `interview`, `probe`, or `desk`.
+- Q3 supplies the alternatives rows (`C#`), Q5 the anxiety and habit forces, Q7 the `Wrong if:` lines.
+
+The interview does not make the owner's answers true. It makes them visible, owned, and checkable.
 
 ## 5. Statement grammar
 
@@ -216,7 +245,7 @@ This is the deletion test at product level: a candidate that serves no `O#` and 
 
 The **Surface candidates** table in `JOBS.md` lists, per candidate: surface id, performer, job stage, top outcomes (`O#`), likely mode, and why this surface before the others. One candidate is marked `next`.
 
-When `.considered/JOBS.md` exists, `frame` does four additional things:
+`frame` does four additional things with the record:
 
 1. Writes a **Job trace** block: performer `J#`, stage, outcomes `O#`, and the `jobs-score`.
 2. Scores PS1, PS4, PS5, and PS8 citing `J#`, `O#`, or `E#`. A 2 on PS5 requires an outcome with a measure; a 2 on PS8 requires an `observed` or `reported` row describing the current workaround (`JOB-09`). From a `record: hypothesis` record, these scores cap at 1.
@@ -229,7 +258,7 @@ The decision sentence is still written in `FRAME.md`. A job is not a decision; t
 
 ## 11b. Downstream use
 
-Every seam below runs only when `.considered/JOBS.md` exists. A run without it fills nothing new; the conditional lines are skipped.
+Every seam below runs on every surface. There is no run without a record: `frame` routes to `jobs` first (§1).
 
 **frame.** The Job trace carries the arrival state (from the job story's *When* clause) and the exit state (from *so I can*). From a `record: hypothesis` record, the arrival state holds only situational facts; any feeling stays an `A#` and never drives a `harden` requirement. The mode is proposed from the candidate's hire/use moment: hire → `persuade`, use → `operate` / `analyze` / `read`; an override states why. The break stage becomes a P0 question in `frame`. Every supplied fact the person checks at that stage (price, platform, size limit) renders whole in the first viewport, never only behind an input or in a later zone. With two performers and two break stages, `frame` names which one holds P0 and gives the other's break-stage action a default place on the same view, or splits the surface. It never puts one performer's break stage behind a drill so the other's read stays clear. A P0 question serves one outcome. A second outcome, especially a rare case, becomes its own P1 question.
 
@@ -239,13 +268,32 @@ Every seam below runs only when `.considered/JOBS.md` exists. A run without it f
 
 **existing surface.** A job coverage table records which stages and outcomes the surface serves, and where it breaks.
 
-**critique.** The reviewer packet carries the Job trace only — no ledger, no quotes. The reviewer judges outcome fit for the named performer and stage inside the existing dimensions.
+**critique.** The reviewer packet carries the Job trace only (with the record state, `evidenced` or `hypothesis`) — no ledger, no quotes. The reviewer judges outcome fit for the named performer and stage inside the existing dimensions. On a hypothesis record the reviewer also runs `JOB-12` (below). A surface reviewed with no job record at all is `JOB-13`.
+
+**no added facts (`JOB-12`).** A hypothesis record, elicited or not, may choose and order what the surface shows. It never adds a fact. Every product behaviour that copy, an example, a demo caption, or sample data states must trace to the brief or to `PRODUCT.md`: what the product does, what it supports, how fast, how much, for whom. A job statement, a force, an owner answer, or an outcome is a reason to show a supplied fact first or larger; it is not a source for a new one. `compose` checks this as it writes each line of copy and each sample value. `critique` checks it again as part of `HON-01` and `HON-03`: list every behaviour the surface states, and for each name the brief or `PRODUCT.md` line that supplies it. A behaviour with no source is an S2 finding. The fix is to delete the line or render it as unset or illustrative, not to cite the job record.
 
 **vocabulary.** Candidate labels come from `observed` or `measured` verbatim rows only. A performer's ordinary word is not a quote or a claim (`HON-01`, `JOB-08`). Hypothesis rows do not supply labels.
 
 **document.** `DESIGN.md` gains an "Outcomes served" table (Outcome, Statement, Measure, Signal, Acceptance check, Confidence) and an optional "Build hand-off" section: the job story, job stories tied to `O#` (at most about 10), vertical slices (break stage first, demoable alone, with blocked-by), the test seam, and out of scope. No file paths, no tracker publishing.
 
 **Post-ship.** If the measure does not move, reopen `jobs` and record the failed `O#` and whether the arrival state was assumed.
+
+## 11c. Revisits
+
+A job record is a dated claim, not a permanent one. Every `JOBS.md` carries `Revisit by: YYYY-MM-DD` at the start of a line in the header block, and a `Revisit when:` list. The default triggers are:
+
+- new research is supplied (notes, tickets, a survey, observed sessions, an owner correction);
+- a `Wrong if:` observation is seen, whether in research or after ship.
+
+A hypothesis record's date is its shelf life: set it from the cost of being wrong, usually a few weeks. When the date or a trigger arrives, re-run `jobs`:
+
+1. **Diff against the current record.** Read the existing `JOBS.md` first. State what changed: new `E#` rows, changed statuses, jobs whose `Wrong if:` was seen.
+2. **Keep ids stable.** Never renumber `J#`, `O#`, `E#`, `F#`, `C#`, or `X#`. New items take the next free number.
+3. **Retire, never delete.** A job the new evidence replaces gets `status: retired` and a one-line reason with the date. It stays in the file.
+4. **List affected decisions.** Scan every `.considered/<surface-id>/FRAME.md` Job trace and report each surface that cites a changed or retired job, with its decision sentence. These are the surfaces to reconsider. `frame` is not rewritten silently.
+5. **Reset the date.** Write a new `Revisit by:`.
+
+An owner interview run again is a revisit: new `elicited (owner)` rows are added beside the old ones, which stay.
 
 ## 12. Red flags — stop and reread the route
 
@@ -263,6 +311,8 @@ Every seam below runs only when `.considered/JOBS.md` exists. A run without it f
 | "Emotional evidence tells us what to say" | Emotional and social rows shape structure, not rendered claims. A claim still needs an `observed` or `measured` fact (`HON-01`). |
 | "An `observed` row with no source locator is fine" | A quoted or observed row without a locator is unverifiable. `jobs lint` leads on it (`JOB-04`). |
 | "The arrival state says users feel anxious, frustrated, delighted" | From a `record: hypothesis` record, feelings are `A#`, not facts. The arrival state holds situational facts only; feelings stay assumptions and never drive `harden` requirements as given. |
+| "The owner told me the product does X, so the copy can say X" | An owner answer is `elicited (owner)`: reported, never observed. It decides what to show first, not what is true. Behaviour stated on the surface traces to the brief or `PRODUCT.md` (`JOB-12`). |
+| "There is no research, so I'll skip `jobs`" | The stage is required. Run the owner interview (§4c); the record is a labelled hypothesis. |
 | "The build hand-off should be a full PRD with file paths and tickets" | The hand-off is design-led, not a PRD. Job stories, vertical slices, the test seam, and out of scope. No file paths, no tracker publishing. A builder or ticketing skill consumes it. |
 
 Symptoms: `JOBS.md` has outcomes but no `E#` rows; quotes with no locator; an opportunity number with no n; a job statement containing a product noun; a surface candidate that cites no outcome; a hypothesis record rendering claims about people; emotional rows driving `harden` requirements as given; an arrival state that names feelings from a hypothesis record; a build hand-off that reads as a PRD with file paths and tracker entries.
@@ -271,7 +321,9 @@ Symptoms: `JOBS.md` has outcomes but no `E#` rows; quotes with no locator; an op
 
 Guidance rules. No command emits them except where `jobs lint` names a lead; leads are for the author to resolve, never verdicts.
 
-All JOB rules except `JOB-04` and `JOB-05` are provisional (S3 leads) until an evaluation promotes them. `JOB-04` and `JOB-05` are S1 honesty rules, not taste.
+All JOB rules except `JOB-04`, `JOB-05`, `JOB-11` and `JOB-12` are provisional (S3 leads) until an evaluation promotes them. `JOB-04` and `JOB-05` are S1 honesty rules, not taste. `JOB-11` and `JOB-12` are S2 now that the stage is required.
+
+Checked by `jobs lint` from `JOBS.md`: `JOB-01` to `JOB-06`, `JOB-08`, `JOB-11`, and the record-state, `elicited (owner)` and `Revisit by:` leads (reported under `JOB-03`). Review-only, read by the reviewer or the composing agent: `JOB-07`, `JOB-09`, `JOB-10`, `JOB-12`, `JOB-13`. `JOB-12` is about the built surface, not the record, so no JOBS.md check can see it.
 
 | ID | Rule | Severity |
 | --- | --- | --- |
@@ -285,10 +337,12 @@ All JOB rules except `JOB-04` and `JOB-05` are provisional (S3 leads) until an e
 | `JOB-08` | In a section explicitly marked as copy, no `E#`/`O#`/`J#` ids, the eight map-lens stage names (Define, Locate, Prepare, Confirm, Execute, Monitor, Modify, Conclude), participant quotes presented as testimony, or outcome statements as copy. A performer's ordinary word is not a hit. | S3 |
 | `JOB-09` | When a job record exists, every P0 and P1 question names the outcome it serves or states why it is not job-driven, and PS5 and PS8 scores cite their evidence. Accessibility, compliance, security, and legal questions are a `constraint` class exempt from this rule. | S3 |
 | `JOB-10` | In a mandated context, switching is replaced by workarounds, intermediaries, and abandonment, each with evidence or labeled estimate. | S3 |
-| `JOB-11` | Every job statement, main and related, carries one `Wrong if:` line naming the observation that would show it is not the job being hired. | S3 |
+| `JOB-11` | Every job statement, main and related, carries one `Wrong if:` line naming the observation that would show it is not the job being hired. | S2 |
+| `JOB-12` | A hypothesis record, elicited or not, may choose and order what the surface shows but never adds a fact. Every product behaviour stated in copy, examples, demo captions, or sample data traces to the brief or `PRODUCT.md`. | S2 |
+| `JOB-13` | Surface reviewed without a job record. Reported by `critique` for a review-only request on an existing surface; it does not block. | S3 |
 
 `JOB-08` extends `HON-06`. `JOB-04` and `JOB-05` sit beside `HON-01`: a rendered claim about what people say or need is a material claim and must trace to an `observed` or `measured` row.
 
 ### Provisional status
 
-The manifest schema does not accept a `provisional` key. JOB-01..03 and 06..11 ship as S3 leads (provisional) until an evaluation promotes them. `JOB-04` and `JOB-05` are S1 because they are honesty rules, not taste.
+The manifest schema does not accept a `provisional` key. JOB-01..03, 06..10 and 13 ship as S3 leads (provisional) until an evaluation promotes them. `JOB-04` and `JOB-05` are S1 because they are honesty rules, not taste; `JOB-11` and `JOB-12` are S2.

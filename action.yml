@@ -1,0 +1,25 @@
+name: "Considered design records"
+description: "Check Considered job records, frame traces and review gates on every pull request."
+
+inputs:
+  mode:
+    description: "fail or warn — whether to fail the check or only warn"
+    default: "fail"
+  root:
+    description: "Project root directory (relative to workspace)"
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Run Considered CI check
+      shell: bash
+      env:
+        CONSIDERED_QUIET_NATIVE: "1"
+        CONSIDERED_ROOT: ${{ inputs.root }}
+        CONSIDERED_MODE: ${{ inputs.mode }}
+      run: node "$GITHUB_ACTION_PATH/scripts/ci-check.mjs" --root "$CONSIDERED_ROOT" --mode "$CONSIDERED_MODE"

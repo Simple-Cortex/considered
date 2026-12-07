@@ -4,6 +4,11 @@
 **Context:** market
 **jobs-score:** `9/12`
 
+Revisit by: 2027-03-01
+Revisit when:
+- new research is supplied
+- a `Wrong if:` observation is seen
+
 ## Evidence ledger
 
 | ID | Source | Locator | Performer | Verbatim or observation | Status |

@@ -5,7 +5,7 @@ description: "Use when consequential UI work is being designed, changed, or audi
 
 # Considered
 
-Work from decision to structure to composition, then review the result independently. Do not design from a component inventory.
+Work from the job to the decision to structure to composition, then review the result independently. The chain is `init → jobs → frame → structure → compose → critique → document`. Do not design from a component inventory.
 
 ## Start and route
 
@@ -20,8 +20,8 @@ Use `/considered <command>` when slash commands exist. Otherwise treat the comma
 
 | Command | Required outcome | Read next |
 | --- | --- | --- |
-| `init` | Capture reusable product context | `references/workflow.md`, `assets/templates/PRODUCT.md` |
-| `jobs` | Optional. Turn evidence about people into a job record that `frame` cites | `references/jobs.md`, `assets/templates/JOBS.md` |
+| `init` | Capture reusable product context, run `doctor`, start `jobs`, offer the CI check | `references/workflow.md`, `assets/templates/PRODUCT.md` |
+| `jobs` | Required. Turn evidence about people, or an owner interview when there is no research, into a job record that `frame` cites | `references/jobs.md`, `assets/templates/JOBS.md`, `assets/templates/INTERVIEW-PLAN.md` |
 | `frame` | State the decision, object model, ranked questions, assumptions | `references/workflow.md`, `assets/templates/FRAME.md` |
 | `structure` | Record the assigned hand, zones, hierarchy, actions, contract | `references/workflow.md`, `assets/templates/STRUCTURE.md`, `assets/templates/contract-block.md` |
 | `compose` | Build or specify the routed surface | `references/workflow.md` plus only the applicable mode and surface references |
@@ -48,7 +48,7 @@ All durable artifacts are workspace-relative. The canonical paths are:
 .considered/<surface-id>/DESIGN.md
 ```
 
-`JOBS.md` and `INTERVIEW-PLAN.md` exist only when `jobs` ran. Their absence is not a defect.
+`JOBS.md` is required before `frame`. `frame` with no `.considered/JOBS.md` routes to `jobs` first; the one exception is a review-only request on an existing surface, where `critique` reports the missing record as `JOB-13` and does not block. `INTERVIEW-PLAN.md` exists only when the user chose outside research.
 
 Put the contract in a comment wrapper at the top of the built artifact when that is safe. Always retain the identical raw contract at `.considered/<surface-id>/CONTRACT.md`; it is the sidecar fallback for generated, binary, remote, or comment-hostile targets. See `assets/templates/contract-block.md`.
 
@@ -62,7 +62,7 @@ The one structured exception is the brief gate: `frame` scores the brief on the 
 
 | Need | Read |
 | --- | --- |
-| Evidence about people, what to build, or a mandated product | `references/jobs.md`; `references/jobs-mandated.md` when mandated |
+| The job record: evidence about people, an owner interview when there is no research, what to build, or a mandated product | `references/jobs.md`; `references/jobs-mandated.md` when mandated |
 | Mode unclear or collision | `references/modes.md` |
 | Persuade | `references/persuade.md` |
 | Operate/analyze dashboard, table, or data workspace | `references/dense.md` |
@@ -83,7 +83,8 @@ The one structured exception is the brief gate: `frame` scores the brief on the 
 - One surface has one mode, one P0, and one primary action per scope.
 - Every element traces to a ranked question. P4 is chrome and does not compete for focus.
 - No design below a brief score of 8 of 16 without the user's recorded acceptance in `FRAME.md`.
-- When `JOBS.md` exists, claims about people trace to its evidence ledger. Synthetic material never counts, and opportunity numbers come only from survey responses.
+- Claims about people trace to the `JOBS.md` evidence ledger. Synthetic material never counts, and opportunity numbers come only from survey responses.
+- A `record: hypothesis` (including one built from an owner interview) chooses and orders what a surface shows. It never adds a fact: every product behaviour the surface states traces to the brief or `PRODUCT.md` (`JOB-12`).
 - `structure` uses the assigned hand from `node <skill-dir>/bin/considered.mjs roll` when available. Do not choose from a shortlist.
 - The accessibility gates in `references/accessibility.md` are gates, not scores. An unverified gate is `blocked`, never `pass`.
 - `critique` receives a fresh reviewer packet, not the build reasoning.
@@ -101,7 +102,7 @@ The one structured exception is the brief gate: `frame` scores the brief on the 
 | "I couldn't verify that gate, but it surely passes" | An unverified gate is `blocked`, never `pass`. Claiming it is inventing evidence. |
 | "The brief is thin, but I can infer the rest" | Below 8 of 16 the deliverable is questions, not design. Run the brief gate loop. |
 | "This change is too small for the chain" | Small structural changes move decisions. If it truly moves no decision, task, structure, or priority, this skill does not apply at all — use neither the chain nor a shortcut version of it. |
-| "I know the users well enough to skip evidence" | Then `jobs` does not run and `frame` scores PS1, PS4, PS5, PS8 honestly. Writing a job record from memory is the failure `JOB-03` names. |
+| "I know the users well enough to skip evidence" | `jobs` still runs. With no research it is the owner interview, and the record is a labelled hypothesis. Writing a job record from memory is the failure `JOB-03` names. |
 | "A simulated interview is close enough" | Synthetic material never supports a claim, a score, or a priority (`JOB-05`). |
 
 Symptoms that one of these is happening: target code is being written with no `CONTRACT.md` on disk; the hand is being described as "unsuitable" without a chained reroll; "review passed" is being written in the same context that built the artifact; a `REVIEW.json` outcome nobody read; a surface being designed while `FRAME.md` has no brief score.

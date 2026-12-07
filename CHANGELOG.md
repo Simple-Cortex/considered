@@ -8,6 +8,27 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries describe user-visible changes. See `docs/changelog-policy.md` for what
 belongs here and what stays in the development log.
 
+## [0.10.0] - 2026-12-07
+
+### Added
+
+- `considered doctor` checks a repo's setup (Node, the skill, the Rust companion, the browser, product context, job record, CI) and prints the exact command to fix each gap. `--format json` gives a machine-readable report.
+- Prebuilt Rust companion binaries for macOS, Linux and Windows are attached to each release. When the companion is missing, the CLI says so once a day and shows the install command; `CONSIDERED_QUIET_NATIVE=1` silences it.
+- A GitHub Action and a workflow template (`assets/templates/considered-ci.yml`) check design records on every pull request: a surface with a frame has a job record, every job and outcome the frame traces to exists, and the review gate passes. It fails the check by default; `mode: warn` reports without failing.
+- The jobs stage can interview the product owner when there are no notes, tickets or surveys, and writes a hypothesis job record from the answers. Records carry a revisit date or trigger.
+
+### Changed
+
+- The jobs stage is required: `frame` runs it first when no job record exists. `init` now runs `doctor`, starts the job record and offers the CI check.
+- A hypothesis job record never adds a fact to the page. Every behaviour stated in copy, examples, captions or sample data traces to the brief or product context.
+- Putting another person's name on a place, task or record waits for that person to accept, and a qualification gate checks a record the person cannot set for themselves.
+- Critique now flags a fixed or sticky bar that covers the main answer, and a count of differences that does not name the first one.
+- The companion is found only from absolute `PATH` folders outside the working directory.
+
+### Known limitations
+
+- On a review-and-approve surface, Approve can still be the loudest control while a difference or possible duplicate is open. Check that risky approvals ask for confirmation.
+
 ## [0.9.1] - 2026-12-07
 
 ### Changed

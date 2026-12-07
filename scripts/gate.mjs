@@ -4,7 +4,7 @@
  * Reports are JSON output from `considered contract --json` and `considered lint --json`.
  */
 import { readFile } from 'node:fs/promises';
-import { evaluateGate } from './lib/rules.mjs';
+import { evaluateGate, normalizeReview } from './lib/rules.mjs';
 
 const USAGE = 'Usage: node gate.mjs <report.json> [...report.json] --review <REVIEW.json> [--json]\n\n' +
   'Combines one or more checker report files (JSON output from\n' +
@@ -50,13 +50,7 @@ try {
 }
 
 const findings = reports.flatMap(report => Array.isArray(report.findings) ? report.findings : []);
-// Accept the portable REVIEW.json template and the smaller legacy review shape.
-const normalizedReview = review ? {
-  weightedScore: review.weightedScore ?? review.gate?.score,
-  dimensions: review.dimensions ?? review.gate?.dimensions,
-  outcome: review.outcome ?? review.gate?.decision,
-  stale: review.reviewValidity?.stale === true || review.freshContext === false
-} : null;
+const normalizedReview = normalizeReview(review);
 const result = evaluateGate({ findings, review: normalizedReview, requireReview: true });
 const output = { reports: reportPaths, review: reviewPath, findings, ...result };
 

@@ -6,8 +6,11 @@
 **Target:** `<workspace-relative target or none>`
 **Status:** ready | blocked
 
-## Job trace (only when `.considered/JOBS.md` exists; otherwise omit this section)
+## Job trace
 
+Required. `frame` reads `.considered/JOBS.md`; if it is absent, run `jobs` first. A review-only request on an existing surface with no record writes `Job trace: none (JOB-13)` instead.
+
+**Record:** `evidenced` | `hypothesis`
 **Performer:** `J#`
 **Job stage:** `<stage>`
 **Outcomes served:** `O#, O#`
@@ -72,13 +75,13 @@ Write questions in the user's voice. Rank first, then decide what belongs by def
 
 ## Object model
 
-With two or more performers, say whose record each changing action may touch: own, any, or coordinator override.
+With two or more performers, say whose record each changing action may touch: own, any, or coordinator override. Naming another person on a place touches their record and waits for their accept; a qualification gate checks a record the actor cannot set.
 
 | Object | Identity | Ranked attributes | States | Relationships | Actions |
 | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |
 
-## Where the evidence disagrees (only when `.considered/JOBS.md` names a split; otherwise omit)
+## Where the evidence disagrees (only when `.considered/JOBS.md` names a split)
 
 Each named split becomes one surface behaviour, or is carried as an `A#`.
 

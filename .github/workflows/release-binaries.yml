@@ -1,0 +1,77 @@
+name: Release binaries
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build:
+    if: github.repository == 'Simple-Cortex/considered'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            target: aarch64-apple-darwin
+          - runner: macos-13
+            target: x86_64-apple-darwin
+          - runner: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --locked -p considered-cli --target ${{ matrix.target }}
+
+      - name: Package archive (unix)
+        if: matrix.runner != 'windows-latest'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/${{ matrix.target }}/release/considered-rs dist/considered-rs
+          tar -czf considered-rs-${{ matrix.target }}.tar.gz -C dist considered-rs
+          shasum -a 256 considered-rs-${{ matrix.target }}.tar.gz > considered-rs-${{ matrix.target }}.tar.gz.sha256
+
+      - name: Package archive (windows)
+        if: matrix.runner == 'windows-latest'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item target/${{ matrix.target }}/release/considered-rs.exe dist/considered-rs.exe
+          Compress-Archive -Path dist/considered-rs.exe -DestinationPath considered-rs-${{ matrix.target }}.zip
+          $hash = (Get-FileHash -Algorithm SHA256 considered-rs-${{ matrix.target }}.zip).Hash.ToLower()
+          "$hash  considered-rs-${{ matrix.target }}.zip" | Out-File -Encoding ascii considered-rs-${{ matrix.target }}.zip.sha256
+
+      - name: Create or view release
+        shell: bash
+        run: |
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --notes "Prebuilt considered-rs binaries." || gh release view "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload assets (unix)
+        if: matrix.runner != 'windows-latest'
+        shell: bash
+        run: |
+          gh release upload "$GITHUB_REF_NAME" considered-rs-${{ matrix.target }}.tar.gz considered-rs-${{ matrix.target }}.tar.gz.sha256 --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload assets (windows)
+        if: matrix.runner == 'windows-latest'
+        shell: bash
+        run: |
+          gh release upload "$GITHUB_REF_NAME" considered-rs-${{ matrix.target }}.zip considered-rs-${{ matrix.target }}.zip.sha256 --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

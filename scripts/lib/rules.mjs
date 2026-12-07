@@ -141,6 +141,16 @@ export function evaluateGate({ findings = [], review = null, requireReview = tru
   return { outcome: 'SHIP', counts, heuristicCounts, reasons: [] };
 }
 
+export function normalizeReview(review) {
+  if (!review) return null;
+  return {
+    weightedScore: review.weightedScore ?? review.gate?.score,
+    dimensions: review.dimensions ?? review.gate?.dimensions,
+    outcome: review.outcome ?? review.gate?.decision,
+    stale: review.reviewValidity?.stale === true || review.freshContext === false
+  };
+}
+
 export function rootPath(...parts) {
   return join(ROOT, ...parts);
 }

@@ -4,14 +4,15 @@
  * Thin dispatcher. All utility logic lives in scripts/.
  */
 import { spawn } from 'node:child_process';
-import { readFile, lstat } from 'node:fs/promises';
+import { readFile, lstat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve as resolvePath } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 import {
   planChoices, resolveCustomDest, expandHome, interpretUpdateAnswer, interpretConfirmAnswer, HOST_CAUTION
 } from '../scripts/wizard-plan.mjs';
+import { resolveNative } from '../scripts/lib/native.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -33,7 +34,8 @@ const UTILITIES = {
   test: 'test.mjs',
   eval: 'eval.mjs',
   check: 'check.mjs',
-  install: 'install.mjs'
+  install: 'install.mjs',
+  doctor: 'doctor.mjs'
 };
 
 // The values are intentionally closed. They are part of the versioned
@@ -78,6 +80,7 @@ CLI utilities:
   install --dest <skill-dir>    copy this skill to an explicit destination
                                  [--force]
   install --yes [--force]       copy to a detected default destination (CI)
+  doctor                        check the environment (Node, companion, jobs, CI)
 
 Global options:
   --json       request machine-readable output where supported
@@ -259,6 +262,17 @@ if (utility === 'validate' && args[0] === 'skill') {
 }
 const [selectedUtility, ...selectedArgs] = input;
 if (!Object.hasOwn(UTILITIES, selectedUtility)) fail(`unknown utility "${selectedUtility}"`);
+
+// doctor runs its own script directly — it is not in the engine capability
+// matrix and has no native delegation path.
+if (selectedUtility === 'doctor') {
+  const code = await new Promise(resolveDoctor => {
+    const child = spawn(process.execPath, [join(ROOT, 'scripts', 'doctor.mjs'), ...selectedArgs], { stdio: 'inherit' });
+    child.once('error', error => { console.error(`considered: failed to start doctor: ${error.message}`); resolveDoctor(2); });
+    child.once('exit', (exitCode, signal) => { resolveDoctor(signal ? 1 : (exitCode ?? 1)); });
+  });
+  process.exit(code);
+}
 
 let capabilityMatrix;
 try {
@@ -454,22 +468,34 @@ function canDelegateNative() {
   return false;
 }
 
-async function resolveNative() {
+// resolveNative is imported from scripts/lib/native.mjs. The dispatcher wraps
+// it with the canDelegateNative gate so the shared probe only fires when the
+// selected command is actually eligible for native delegation.
+async function resolveNativeDispatch() {
   if (!capability.nativeDelegation || !canDelegateNative()) return { binary: null, reason: capability.manualFallback ? 'manual_unavailable' : 'native_not_selected' };
-  const binary = process.env.CONSIDERED_RS_BIN || 'considered-rs';
-  return new Promise(resolveNative => {
-    const probe = spawn(binary, ['--protocol-version'], { stdio: ['ignore', 'pipe', 'ignore'] });
-    let stdout = '';
-    probe.stdout.on('data', chunk => { stdout += chunk; });
-    probe.once('error', error => resolveNative({ binary: null, reason: error.code === 'ENOENT' ? 'native_missing' : 'native_probe_failed' }));
-    probe.once('exit', code => resolveNative(code === 0 && stdout.trim() === capabilityMatrix.protocolVersion
-      ? { binary, reason: null }
-      : { binary: null, reason: code === 0 ? 'native_protocol_incompatible' : 'native_probe_failed' }));
-  });
+  return resolveNative();
 }
 
-const native = await resolveNative();
+const native = await resolveNativeDispatch();
 const nativeBinary = native.binary;
+
+// Visible notice when the Rust companion is missing. Fires at most once per
+// day per machine (tracked via a tmpdir sentinel), and only when the operator
+// has not opted out via CONSIDERED_QUIET_NATIVE or CONSIDERED_RS_BIN.
+// Machine-JSON output suppresses the notice so parsers are not polluted.
+// Only fires when the companion was actually probed and found missing —
+// 'native_not_selected' (command not eligible for delegation) and
+// 'manual_unavailable' (no node fallback) must NOT trigger the notice.
+const NATIVE_MISSING_REASONS = new Set(['native_missing', 'native_probe_failed', 'native_protocol_incompatible']);
+if (!nativeBinary && NATIVE_MISSING_REASONS.has(native.reason) && !process.env.CONSIDERED_RS_BIN && process.env.CONSIDERED_QUIET_NATIVE !== '1' && !envelope && !globalJson) {
+  const today = new Date().toISOString().slice(0, 10);
+  const sentinel = join(tmpdir(), `considered-native-notice-${today}`);
+  try {
+    await writeFile(sentinel, '', { flag: 'wx' });
+    process.stderr.write(`Running without the Rust companion (slower, same results). Install: run node ${join(ROOT, 'scripts', 'doctor.mjs')} for the command for your system.\n`);
+  } catch { /* sentinel already exists or write failed — skip silently */ }
+}
+
 const machineJson = new Set(['contract', 'gate', 'inventory', 'lint', 'roll', 'validate-skill', 'status', 'verify', 'context']);
 const wantsMachineJson = globalJson || (envelope && machineJson.has(selectedUtility));
 // The native binary accepts --json only on the utilities in machineJson; a

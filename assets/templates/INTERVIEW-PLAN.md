@@ -1,5 +1,23 @@
 # Interview plan
 
+Two uses. Below the jobs gate, this plan is written when the user chose to collect evidence from people. When there is no research and an owner can answer, `jobs` runs the owner interview below instead and writes a hypothesis record.
+
+## Owner interview (the no-research way in)
+
+Ask as one numbered batch. Record each answer as an `elicited (owner)` row, locator `owner interview Q1` to `Q7`. Then draft 2 to 5 candidate job statements ("When ..., I want to ..., so I can ..."), each with functional, social, and emotional lines and a `Wrong if:` line. The owner confirms, edits, or ranks them. Protocol: `references/jobs.md` §4c.
+
+1. When does the need come up? Describe the last time: where the person was, what had just happened, what triggered it.
+2. What is the struggle? What goes wrong or costs them time, money, or standing in that moment.
+3. What do people do today instead? Doing nothing is always an option; say if that is what most do.
+4. What does "done" look like? What would make them say it worked.
+5. What worries stop a switch? Cost, effort, risk, habit, what others will think.
+6. Who else is involved or decides? Who approves, pays, uses, or is affected.
+7. What would prove us wrong? What would you see if this is not the problem people have.
+
+The answers are the owner's account. They are reported, never observed, and never a source for a fact the surface states (`JOB-12`).
+
+## Research plan
+
 Written by `jobs` when the jobs gate is below 6 of 12 and the user chose to collect evidence. This is the deliverable; no job map is written until evidence returns. Protocol: `references/jobs.md` §4.
 
 **Status:** draft | in field | complete

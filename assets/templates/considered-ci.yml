@@ -1,0 +1,22 @@
+# Considered design records CI check.
+# Checks job records (JOBS.md), frame traces (FRAME.md), and review gates (REVIEW.json).
+# Use mode: warn to report without failing while a team adopts the skill.
+
+name: Considered
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  design-records:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Simple-Cortex/considered@v0
+        with:
+          mode: fail

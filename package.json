@@ -1,6 +1,6 @@
 {
   "name": "considered",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "A design-reasoning skill for AI coding agents. Information architecture, priority hierarchy, and action semantics, enforced as a checkable artifact chain.",
   "type": "module",
   "license": "MIT",
@@ -26,6 +26,9 @@
     "LICENSE",
     "bin/considered.mjs",
     "scripts/lib/rules.mjs",
+    "scripts/lib/native.mjs",
+    "scripts/doctor.mjs",
+    "scripts/ci-check.mjs",
     "scripts/wizard-plan.mjs",
     "scripts/lint-contract.mjs",
     "scripts/lint-source.mjs",
@@ -77,6 +80,8 @@
     "check:principles": "node scripts/extract-principles.mjs --check",
     "test:design-system-dispatch": "node --test tests/design-system-dispatch.test.mjs",
     "test:compat-shadow": "node tests/compat/shadow.mjs",
-    "bench:compare": "node tests/bench/compare.mjs"
+    "bench:compare": "node tests/bench/compare.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "ci-check": "node scripts/ci-check.mjs"
   }
 }

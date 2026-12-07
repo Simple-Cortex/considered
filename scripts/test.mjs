@@ -277,6 +277,32 @@ await withTempDir(async cwd => {
   else fail(`jobs helper tests: ${jobsResult.stderr || jobsResult.stdout}`);
 }
 
+// --- doctor tests ---
+{
+  const doctorResult = await new Promise(resolveRun => {
+    const child = spawn(process.execPath, ['--test', join(ROOT, 'tests', 'doctor.test.mjs')], { cwd: ROOT, env: { ...process.env, CONSIDERED_QUIET_NATIVE: '1' } });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => stdout += chunk);
+    child.stderr.on('data', chunk => stderr += chunk);
+    child.on('close', code => resolveRun({ code: code ?? 2, stdout, stderr }));
+  });
+  if (doctorResult.code === 0) pass('doctor tests');
+  else fail(`doctor tests: ${doctorResult.stderr || doctorResult.stdout}`);
+}
+
+// --- ci-check tests ---
+{
+  const ciCheckResult = await new Promise(resolveRun => {
+    const child = spawn(process.execPath, ['--test', join(ROOT, 'tests', 'ci-check.test.mjs')], { cwd: ROOT, env: { ...process.env, CONSIDERED_QUIET_NATIVE: '1' } });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => stdout += chunk);
+    child.stderr.on('data', chunk => stderr += chunk);
+    child.on('close', code => resolveRun({ code: code ?? 2, stdout, stderr }));
+  });
+  if (ciCheckResult.code === 0) pass('ci-check tests');
+  else fail(`ci-check tests: ${ciCheckResult.stderr || ciCheckResult.stdout}`);
+}
+
 if (failed) {
   console.error(`\n${failed} test failure(s).`);
   process.exit(1);

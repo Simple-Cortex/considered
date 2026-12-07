@@ -10,6 +10,7 @@ Derive `<surface-id>` from the requested surface or target basename in kebab cas
 
 ```text
 .considered/PRODUCT.md
+.considered/JOBS.md
 .considered/<surface-id>/FRAME.md
 .considered/<surface-id>/STRUCTURE.md
 .considered/<surface-id>/CONTRACT.md
@@ -18,9 +19,9 @@ Derive `<surface-id>` from the requested surface or target basename in kebab cas
 .considered/<surface-id>/DESIGN.md
 ```
 
-`PRODUCT.md` is shared product context. All other paths are surface-scoped. These files are the durable record when chat state, hooks, comments, preview access, or a prior host disappear.
+`PRODUCT.md` and `JOBS.md` are shared product context. All other paths are surface-scoped. These files are the durable record when chat state, hooks, comments, preview access, or a prior host disappear.
 
-`LOOP-05` (artifacts must be produced): a command that reports completion without writing its required artifact has not run. `LOOP-02` (compressed chain minimum): even under severe context pressure, the decision, the ranked questions, the tier assignment, and the contract survive. Compress the prose, never drop a link in the chain.
+`LOOP-05` (artifacts must be produced): a command that reports completion without writing its required artifact has not run. `LOOP-02` (compressed chain minimum): even under severe context pressure, the job record, the decision, the ranked questions, the tier assignment, and the contract survive. The chain is `init → jobs → frame → structure → compose → critique → document`. Compress the prose, never drop a link in the chain.
 
 ### Contract placement
 
@@ -86,7 +87,7 @@ Route every request as the tuple:
 | Stage | Core reference | Additional reference only when needed |
 | --- | --- | --- |
 | init | this workflow, `PRODUCT.md` template | existing source and inventory output |
-| jobs | `references/jobs.md`, `JOBS.md` template | `jobs-mandated.md` when mandated; `INTERVIEW-PLAN.md` template below the jobs gate |
+| jobs | `references/jobs.md`, `JOBS.md` template | `jobs-mandated.md` when mandated; `INTERVIEW-PLAN.md` template for the jobs interview and outside research |
 | frame | this workflow, `FRAME.md` template | `ia.md`, `forms.md`, `modes.md` only if evidence is ambiguous |
 | structure | this workflow, `STRUCTURE.md` and contract templates | `ia.md`, `hierarchy.md`, `actions.md` |
 | compose | this workflow, the structure artifacts, `craft.md`, `accessibility.md` | mode reference, `forms.md`, `states.md`, `actions.md` as triggered by the actual surface; `design-system-evidence.md` when selecting an installed library component; `assets/principles-index.json` (filtered to the current mode, step 2) |
@@ -112,7 +113,9 @@ Route every request as the tuple:
 | page | one independently navigable view | Run the full chain and give it one P0 and one mode. |
 | flow | a bounded multi-step task or form | Map steps, entry, exit, recovery, and per-step action scope. Read `forms.md`. |
 | component | a reusable or embedded unit | Inherit the parent product, mode, and hierarchy. Create its own FRAME and CONTRACT only if it owns an independent decision or primary action. Otherwise document its parent link in `STRUCTURE.md`. |
-| existing | an implemented page, flow, or component is being changed or audited | Read the target and inventory before changing it. Preserve proven system conventions unless the request explicitly redesigns them. Use a comment wrapper if safe, otherwise a sidecar. When `.considered/JOBS.md` exists, add a job coverage table: which stages and outcomes the surface serves, and where it breaks. |
+| existing | an implemented page, flow, or component is being changed or audited | Read the target and inventory before changing it. Preserve proven system conventions unless the request explicitly redesigns them. Use a comment wrapper if safe, otherwise a sidecar. Add a job coverage table: which stages and outcomes the surface serves, and where it breaks. |
+
+`frame` with no `.considered/JOBS.md` routes to `jobs` first. The one exception is a review-only request on an existing surface: `critique` runs, and it reports the missing record as `JOB-13` (S3, surface reviewed without a job record) without blocking.
 
 `specification-only` is a delivery variant of any route. It writes the same `.considered/` artifacts and a portable layout/state specification rather than source code. `review-only` runs `critique` without changing the target.
 
@@ -127,7 +130,8 @@ The canonical CLI for every command below is `node <skill-dir>/bin/considered.mj
 | Command | Required input | Read in order | Required output | Block only when |
 | --- | --- | --- | --- | --- |
 | `init` | brief or product request; workspace root; optional source target | current `PRODUCT.md` if present, brief, existing source and inventory evidence if present | updated `.considered/PRODUCT.md` with evidence, constraints, assumptions, blockers | no writable artifact root, or the requested product/delivery cannot be identified even provisionally |
-| `frame` | product context, requested surface or target, user request | `PRODUCT.md`, relevant target if it exists, this workflow, mode evidence, `forms.md` for flows | `FRAME.md` with brief score, decision, one mode, surface route, dashboard type where it applies, Q inventory, object model, assumptions, blockers | equally supported routes would materially change P0, action, safety, or delivery and evidence cannot resolve them |
+| `jobs` | product or service; supplied evidence about the people, or the owner's agreement to answer the jobs interview | `PRODUCT.md`, existing `JOBS.md` if present, `references/jobs.md`, `JOBS.md` template | `.considered/JOBS.md` (a hypothesis or evidenced record, with `Revisit by:`); `INTERVIEW-PLAN.md` when outside research is wanted | evidence cannot lawfully be processed on this host, or no product can be identified even provisionally |
+| `frame` | product context, a job record (`jobs` runs first when `JOBS.md` is absent), requested surface or target, user request | `PRODUCT.md`, `JOBS.md`, relevant target if it exists, this workflow, mode evidence, `forms.md` for flows | `FRAME.md` with brief score, decision, one mode, surface route, dashboard type where it applies, Q inventory, object model, assumptions, blockers | equally supported routes would materially change P0, action, safety, or delivery and evidence cannot resolve them |
 | `structure` | ready FRAME, product context, target or specification delivery | `PRODUCT.md`, `FRAME.md`, target and inventory evidence if existing, `ia.md`, `hierarchy.md`, `actions.md`, selected hand | `STRUCTURE.md`, canonical `CONTRACT.md`, assigned hand and reproduction record | an unresolved FRAME blocker affects decision, mode, P0, action risk, or target ownership |
 | `compose` | ready structure and contract; writable target for code delivery | `PRODUCT.md`, `FRAME.md`, `STRUCTURE.md`, `CONTRACT.md`, target source, selected mode reference, triggered form/action/state references; design-system evidence only if choosing an installed library component | changed target or portable spec; contract wrapper when safe; updated structural state plan | requested code delivery has no identifiable writable target and no specification-only fallback is accepted |
 | `critique` | inspectable artifact plus current durable chain | build context reads `PRODUCT.md`, `FRAME.md`, `STRUCTURE.md`, `CONTRACT.md`, target, lint evidence; fresh reviewer reads only frozen `REVIEW-PACKET.md`, artifact, and routed review references; include design-system evidence only when library fit affects a finding | frozen `REVIEW-PACKET.md`, independent `REVIEW.json`, gate, fix list, limitations | no inspectable artifact or source exists; absent render evidence limits visual, responsive, and render accessibility claims rather than inventing them |
@@ -142,7 +146,23 @@ The canonical CLI for every command below is `node <skill-dir>/bin/considered.mj
 3. Write only reusable product facts to `PRODUCT.md`.
 4. If the available evidence would leave `PRODUCT.md` substantially empty, ask one numbered batch of objective questions before writing it: what decision does this product serve, who decides, and what changes if it works. Use the host's structured question interface when one exists; otherwise print the batch as plain numbered text and label it `questions: text` per §5. Record whatever comes back as evidence, not as inference.
 5. Mark unknown but safe facts as `A#`; ask only blocking `B#` questions.
-6. Recommend `frame` for a named surface.
+6. Run `node <skill-dir>/scripts/doctor.mjs` and relay every fix line it prints to the user verbatim, above all the Rust companion install command. Why: without the companion the checks run slower, and the user should know that before they rely on a run.
+7. Start `jobs` (§4 `jobs`). With no research, run the jobs interview (`references/jobs.md` §4c). Why: every surface is framed from a job record, and a record built now is cheaper than one rebuilt after a design ships.
+8. Offer to add the CI check by copying `assets/templates/considered-ci.yml` to `.github/workflows/considered.yml`. Why: it keeps the records honest after this session ends. Copy it only if the user agrees.
+9. Recommend `frame` for a named surface.
+
+Re-running `init` resumes at the first incomplete step: `PRODUCT.md` written, doctor run, `JOBS.md` present, CI offered. It never repeats a completed step or overwrites a record.
+
+### `jobs`
+
+1. Read `references/jobs.md` and, if one exists, the current `.considered/JOBS.md`. An existing record is revised (step 7), not replaced.
+2. Pick the way in: research supplied, mandated product (`references/jobs-mandated.md`), or no research (the jobs interview, `references/jobs.md` §4c). Write the evidence ledger first.
+3. Score the jobs gate. Below 6 of 12, follow the jobs gate loop in `references/jobs.md` §4.
+4. Write `.considered/JOBS.md` from the template: record state, performers, main job with `Wrong if:`, map, outcomes, forces, alternatives, surface candidates, assumptions.
+5. Write `Revisit by: YYYY-MM-DD` and the `Revisit when:` list.
+6. Run `node <skill-dir>/bin/considered.mjs jobs lint .considered/JOBS.md --fix-total` and resolve every lead.
+7. When a record already exists: diff against it, keep every id stable, mark replaced jobs `status: retired` (never delete or renumber), and list each surface whose `FRAME.md` Job trace cites a changed job. See `references/jobs.md` §11c.
+8. Recommend `frame` for the surface in the `next` row of the surface candidates.
 
 ### `frame`
 
@@ -153,7 +173,7 @@ The canonical CLI for every command below is `node <skill-dir>/bin/considered.mj
 5. Create six to twelve user-voice questions when the surface is broad; use a compact set for a focused component. Give each a decision, frequency, and P0 to P4 tier.
 6. Build the object model and tag every candidate element to a question. Delete or disclose orphans.
 7. Write assumptions and blockers. Do not wait on nonblocking gaps.
-8. When `.considered/JOBS.md` exists, write the Job trace, arrival and exit states, propose the mode from the hire/use moment, and confirm the break stage drives Q1 and that every supplied fact checked there (price, platform, size limit) shows whole in the first viewport (with two break stages, name which holds P0 and place the other on the same view or split the surface; a P0 question serves one outcome). Turn each named split in the evidence into a row of 'Where the evidence disagrees'. See `references/jobs.md` §11–§11b.
+8. Read `.considered/JOBS.md`; if it is absent, run `jobs` first (§3). Write the Job trace, arrival and exit states, propose the mode from the hire/use moment, and confirm the break stage drives Q1 and that every supplied fact checked there (price, platform, size limit) shows whole in the first viewport (with two break stages, name which holds P0 and place the other on the same view or split the surface; a P0 question serves one outcome). Turn each named split in the evidence into a row of 'Where the evidence disagrees'. See `references/jobs.md` §11–§11b.
 
 #### Brief gate loop
 
@@ -183,13 +203,14 @@ The loop does not change the §2 classification test. Brief-score questions are 
 4. At each major decision point — choosing CTA placement, setting hierarchy, designing pricing, handling states, structuring narrative, presenting proof, addressing objections, managing density, designing forms, structuring navigation, calibrating emphasis, or deciding disclosure — filter the principles index by the relevant decision type and apply the matching guidance. The filtering pattern: select entries from the active set where `decision` matches the decision being made, `tiers` includes the tier being built, and `surfaces` includes the current surface type; an absent `tiers` or `surfaces` means the entry applies to all. Each entry carries one `decision`. Record the principles that drove each decision in `STRUCTURE.md`'s "Principles Applied" section (see `<skill-dir>/docs/principles-documentation-guide.md`).
 5. Build the requested source target. For specification-only delivery, write a concrete layout, action, and state specification in `STRUCTURE.md` or `DESIGN.md`.
 6. Copy the contract into the target's correct comment wrapper when safe. Otherwise record sidecar-only placement.
-7. Run available contract/source checks — `node <skill-dir>/bin/considered.mjs contract <target>` and `node <skill-dir>/bin/considered.mjs lint <path>` — as evidence, not as mid-build design instructions. Mark state for `critique`.
+7. Check every line of copy, example, demo caption, and sample value that states a product behaviour against the brief and `PRODUCT.md`. A hypothesis record never supplies the fact (`JOB-12`).
+8. Run available contract/source checks — `node <skill-dir>/bin/considered.mjs contract <target>` and `node <skill-dir>/bin/considered.mjs lint <path>` — as evidence, not as mid-build design instructions. Mark state for `critique`.
 
 ### `critique`
 
 1. The builder freezes `REVIEW-PACKET.md` with current product, frame, structure, raw contract, target, preview, and check evidence. It excludes build rationale. If component choice or library fit is relevant, also freeze only the selected component facts needed to assess that fit, including resolved package/version, relevant API and constraints, local wrapper/theme overrides, provenance, source fingerprints, and known limitations. Embed the facts in the packet or attach immutable content-addressed snapshots; a pointer to mutable cache files alone is not a frozen snapshot. Do not attach the whole cache or builder recommendation rationale.
 2. Start a fresh reviewer context that has not seen the builder's reasoning. Give it the packet, artifact, and routed reviewer references only. The reviewer independently judges whether the component fits the surface need; library evidence informs that judgment but does not dictate the recommendation. Omit design-system evidence entirely when component fit is irrelevant to the audit.
-3. The reviewer runs `references/critique.md` in pass order, records evidence-bound findings, and writes `REVIEW.json`. Combine the check evidence with the review via `node <skill-dir>/bin/considered.mjs gate <report.json...> --review .considered/<surface-id>/REVIEW.json`.
+3. The reviewer runs `references/critique.md` in pass order (including `JOB-12` on a hypothesis record, and `JOB-13` when the surface has no job record), records evidence-bound findings, and writes `REVIEW.json`. Combine the check evidence with the review via `node <skill-dir>/bin/considered.mjs gate <report.json...> --review .considered/<surface-id>/REVIEW.json`.
 4. If a fresh reviewer cannot be created, start a separate conversation or session and supply only the packet. If that is impossible, make a blind packet-only pass, set `freshContext: false`, and label the review weaker.
 5. If no render exists, review source or specification but mark visual, responsive, and render accessibility checks `blocked`; do not claim a visual gate passed.
 
@@ -212,7 +233,7 @@ The ladder never rises: a weaker review is labeled, not upgraded, and no rung cl
 ### `subtract`
 
 1. Remove only. Do not add components, copy, controls, or visual treatment.
-2. Start with elements that fail the question trace, compete with P0, duplicate another element, or belong in disclosure. When `.considered/JOBS.md` exists, a `Q#` serving no `O#` and not marked `not job-driven` (and not a constraint-class question) is also a removal candidate.
+2. Start with elements that fail the question trace, compete with P0, duplicate another element, or belong in disclosure. A `Q#` serving no `O#` and not marked `not job-driven` (and not a constraint-class question) is also a removal candidate.
 3. Update the deleted list and contract if structure changes (`LOOP-04`, declare deletions: a removal is recorded, never silent). Mark any prior review stale.
 4. Return to `critique` when a removal changes hierarchy or action scope.
 
@@ -222,7 +243,7 @@ The ladder never rises: a weaker review is labeled, not upgraded, and no rung cl
 2. Verify zero, one, many, very many, negative, null, and long strings.
 3. Specify default, hover, focus, active, loading, disabled, success where relevant, and error behavior for each action.
 4. Ask only when unknown risk or a regulated/accessibility constraint would make a safe treatment impossible to infer. Otherwise record an assumption and implement the conservative reversible path.
-5. When `.considered/JOBS.md` exists, answer every anxiety force `F#` with an element (preview, undo, status, reassurance) or disclose it unanswered; treat anti-needs `X#` as state and extreme checks; an anti-need about prominence also caps the tier of the element it governs in `structure`, and the P0 element may not restate it. A hypothesis-sourced feeling is never a hard requirement.
+5. Answer every anxiety force `F#` with an element (preview, undo, status, reassurance) or disclose it unanswered; treat anti-needs `X#` as state and extreme checks; an anti-need about prominence also caps the tier of the element it governs in `structure`, and the P0 element may not restate it. A hypothesis-sourced feeling is never a hard requirement.
 6. Mark review stale and route to fresh `critique`.
 
 ### `document`
@@ -230,7 +251,7 @@ The ladder never rises: a weaker review is labeled, not upgraded, and no rung cl
 1. Consolidate the current system into `DESIGN.md`: decision, route, P0 to P4, zones, actions, components or tokens, states, responsive behavior, contract location, assumptions, and current review gate.
 2. Link only workspace-relative paths. Never require chat history or a host-specific feature to reuse the record.
 3. Distinguish verified facts from assumptions and note review limitations.
-4. When `.considered/JOBS.md` exists, record outcomes served (with measures, signals, and acceptance checks) and an optional build hand-off in `DESIGN.md`. Candidate labels come from observed or measured verbatims only; see `references/jobs.md` §11–§11b.
+4. Record outcomes served (with measures, signals, and acceptance checks) in `DESIGN.md`, plus a build hand-off when the owner asks for one. Candidate labels come from observed or measured verbatims only; see `references/jobs.md` §11–§11b.
 
 ## 5. Portable all-host fallback
 

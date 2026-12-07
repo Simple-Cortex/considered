@@ -10,9 +10,16 @@ Captured by `jobs`. Product-level: one file serves every surface. Keep it factua
 **Evidence checked:** `<transcripts, tickets, survey exports, analytics, or none>`
 **jobs-score:** `<n>/12`
 
+Revisit by: YYYY-MM-DD
+Revisit when:
+- new research is supplied
+- a `Wrong if:` observation is seen
+
+Re-running `jobs` diffs against this record, keeps every id stable, marks a replaced job `status: retired` with a dated reason (never deleted, never renumbered), and lists each `FRAME.md` decision that cites a changed job.
+
 ## Evidence ledger
 
-Write this first. Statuses: `observed`, `reported`, `measured`, `estimate`, `synthetic`. Participant ids only; no names, emails, case numbers, or exact locations.
+Write this first. Statuses: `observed`, `reported`, `measured`, `estimate`, `synthetic`, `elicited (owner)`. An `elicited (owner)` row is an answer from the jobs interview: it counts as reported, is never observed, and can never reach the evidenced threshold alone. Locator: the question number (`owner interview Q3`). Participant ids only; no names, emails, case numbers, or exact locations.
 
 | ID | Source | Locator | Performer | Verbatim or observation | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -56,6 +63,11 @@ One map per performer. A second performer gets its own Main job, Job map, and Ou
 ## Main job (J1)
 
 **Statement:** `<verb> <object> <clarifier>`
+**Job story:** When `<situation>`, I want to `<motivation>`, so I can `<outcome>`.
+**Functional:** `<the progress sought>`
+**Social:** `<how they want to be regarded>`
+**Emotional:** `<how they want to feel, or avoid feeling>`
+**Status:** active | retired (`<date and reason>`)
 **Wrong if:** `<the observation that would show this is not the job being hired>`
 **Confidence:** assumed | evidenced
 **Context sentence:** When `<situation>`, `<performer>` needs to `<job>`, so they can `<progress>`.

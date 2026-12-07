@@ -15,7 +15,12 @@
  * lint reads JOBS.md and returns reviewer leads, never verdicts: solution nouns in
  * job statements (JOB-01), adjectives in outcomes (JOB-02), uncited claims
  * (JOB-03), quotes without locators (JOB-04), synthetic rows cited as support
- * (JOB-05), and a jobs-gate total that does not add up. With --sources, every
+ * (JOB-05), a job with no Wrong if line (JOB-11), an owner-elicited row that claims
+ * observed or measured status or carries an evidenced record alone (JOB-03), a
+ * missing or malformed Revisit by line (JOB-03), and a jobs-gate total that does
+ * not add up. JOB-12 (hypotheses never add facts) and JOB-13 (surface reviewed
+ * without a record) are about the built surface, not JOBS.md, so critique checks
+ * them and this helper cannot. With --sources, every
  * quoted ledger row must appear verbatim (whitespace and quote style aside) in a
  * file under that directory, or it is an S1 lead (JOB-04).
  *
@@ -28,7 +33,7 @@ import { join } from 'node:path';
 const SEVERITY = {
   'JOB-01': 'S3', 'JOB-02': 'S3', 'JOB-03': 'S3', 'JOB-04': 'S1',
   'JOB-05': 'S1', 'JOB-06': 'S3', 'JOB-07': 'S3', 'JOB-08': 'S3',
-  'JOB-09': 'S3', 'JOB-10': 'S3', 'JOB-11': 'S3'
+  'JOB-09': 'S3', 'JOB-10': 'S3', 'JOB-11': 'S2', 'JOB-12': 'S2', 'JOB-13': 'S3'
 };
 const LENS_STAGES = ['define', 'locate', 'prepare', 'confirm', 'execute', 'monitor', 'modify', 'conclude'];
 
@@ -275,6 +280,7 @@ async function lint(md, fixFailures = []) {
   const ledger = tableRows(sec.get('evidence ledger') || []);
   const synthetic = new Set();
   const known = new Set();
+  const elicited = new Set();
   const iStatus = ledger.header.indexOf('status');
   const iLoc = ledger.header.indexOf('locator');
   const iText = ledger.header.findIndex(h => h.startsWith('verbatim'));
@@ -285,6 +291,10 @@ async function lint(md, fixFailures = []) {
     if (!status.trim()) continue;
     known.add(id);
     if (status === 'synthetic') synthetic.add(id);
+    if (status.includes('elicited')) {
+      elicited.add(id);
+      if (/observed|measured/.test(status)) add('JOB-03', id, 'Owner-elicited row claims observed or measured status. An owner answer counts as reported, never observed.');
+    }
     const quoted = QUOTE_RE.test(r[iText] || '') && !/paraphrase/i.test(status);
     if (quoted && !(r[iLoc] || '').replace(/[`<>]/g, '').trim()) add('JOB-04', id, 'Quoted evidence has no locator. Add timestamp, ticket id, or line, or label it paraphrase.');
     if (corpus !== null && status === 'observed' && !quoted) {
@@ -302,7 +312,7 @@ async function lint(md, fixFailures = []) {
       const span = outerQuotedSpan(r[iText] || '');
       if (span !== null && !corpus.includes(norm(span))) add('JOB-04', id, 'Quote not found verbatim in the supplied sources. Restore the exact words, label it paraphrase, or delete it.');
     }
-    if (!['observed', 'reported', 'measured', 'estimate', 'synthetic', 'paraphrase'].some(s => status.includes(s))) add('JOB-03', id, `Unknown evidence status "${status}".`);
+    if (!['observed', 'reported', 'measured', 'estimate', 'synthetic', 'paraphrase', 'elicited'].some(s => status.includes(s))) add('JOB-03', id, `Unknown evidence status "${status}".`);
   }
   if (!known.size) add('JOB-03', 'Evidence ledger', 'No evidence rows. Write the ledger before the map.');
 
@@ -377,6 +387,8 @@ async function lint(md, fixFailures = []) {
 
   // Record-state leads.
   if (!isHypothesis && recordMatch) {
+    const rowStatuses = ledger.rows.filter(r => /^E\d+$/.test(r[0])).map(r => (r[iStatus] || '').replace(/`/g, '').toLowerCase());
+    if (elicited.size && !rowStatuses.some(st => /observed|measured/.test(st) && !st.includes('elicited'))) add('JOB-03', 'Record', 'Record is evidenced but its only evidence is elicited (owner) rows. Owner answers never reach the evidenced threshold alone; switch to hypothesis.');
     // evidenced with gate sum < 6 (single check, no user-accepted exemption).
     if (g.sum !== null && g.sum < 6) add('JOB-03', 'Jobs gate', `Record is evidenced but gate sum is ${g.sum}/12 (below 6). Switch to hypothesis.`);
   }
@@ -414,6 +426,18 @@ async function lint(md, fixFailures = []) {
       }
     }
   }
+
+  // Revisit: a dated shelf life and its triggers.
+  const headerBlock = md.split('\n').slice(0, (() => { const i = md.split('\n').findIndex(l => /^##\s/.test(l)); return i < 0 ? md.split('\n').length : i; })());
+  const by = headerBlock.find(l => /^Revisit by:/.test(l));
+  if (!by) add('JOB-03', 'Revisit', 'No "Revisit by: YYYY-MM-DD" line in the header block. A job record is a dated claim.');
+  else {
+    const v = by.replace(/^Revisit by:/, '').trim();
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    const valid = d && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+    if (!valid) add('JOB-03', 'Revisit', `"Revisit by:" must be an ISO date, YYYY-MM-DD (found "${v || 'nothing'}").`);
+  }
+  if (!headerBlock.some(l => /^Revisit when:/.test(l))) add('JOB-03', 'Revisit', 'No "Revisit when:" list in the header block.');
 
   // JOB-08 leak — ids and lens stage names used as labels in a section explicitly marked as copy.
   for (const [name, lines] of sec) {

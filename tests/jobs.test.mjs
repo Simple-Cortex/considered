@@ -43,7 +43,7 @@ assert.equal(run('lint', join(FX, 'JOBS.bad.md'), '--gate').code, 1);
 // JOB-11: a job statement with no "Wrong if:" line leads; fixtures that carry one do not.
 assert.ok(!good.leads.some(l => l.rule === 'JOB-11'), `good fixture carries a falsifier: ${JSON.stringify(good.leads)}`);
 const noFalsifier = JSON.parse(run('lint', join(FX, 'JOBS.no-falsifier.md'), '--json').out);
-assert.ok(noFalsifier.leads.some(l => l.rule === 'JOB-11' && l.severity === 'S3'), `expected JOB-11 lead for a job with no Wrong if: ${JSON.stringify(noFalsifier.leads)}`);
+assert.ok(noFalsifier.leads.some(l => l.rule === 'JOB-11' && l.severity === 'S2'), `expected JOB-11 lead at S2 for a job with no Wrong if: ${JSON.stringify(noFalsifier.leads)}`);
 
 // --sources: verbatim quotes pass; an altered quote is an S1 JOB-04 lead.
 const withSrc = JSON.parse(run('lint', join(FX, 'JOBS.good.md'), '--sources', join(FX, 'sources'), '--json').out);
@@ -243,6 +243,67 @@ for (const [name, line, rewritten] of SCORE_FORMS) {
 
 // The template offers a single jobs-score value.
 assert.ok(!/jobs-score:\*\*[^\n]*\|/.test(readFileSync(join(HERE, '..', 'assets', 'templates', 'JOBS.md'), 'utf8')), 'template jobs-score must be a single value');
+
+// 0.10: owner-elicited rows, JOB-12 / JOB-13 catalog, Revisit by.
+{
+  const lj = (f, ...x) => JSON.parse(run('lint', f, '--json', ...x).out);
+  // An owner-interview record is a clean hypothesis: elicited rows are known statuses, and nothing leads.
+  const el = lj(join(FX, 'JOBS.elicited.md'));
+  assert.equal(el.leads.length, 0, `elicited hypothesis fixture must be clean: ${JSON.stringify(el.leads)}`);
+  // An elicited row never claims observed or measured.
+  const elObs = lj(join(FX, 'JOBS.elicited-observed.md'));
+  assert.ok(elObs.leads.some(l => l.rule === 'JOB-03' && l.where === 'E1' && /counts as reported, never observed/.test(l.message)), `elicited + observed must lead: ${JSON.stringify(elObs.leads)}`);
+  // An evidenced record whose only evidence is elicited leads.
+  const elEv = lj(join(FX, 'JOBS.elicited-evidenced.md'));
+  assert.ok(elEv.leads.some(l => l.rule === 'JOB-03' && /only evidence is elicited/.test(l.message)), `evidenced-by-elicited must lead: ${JSON.stringify(elEv.leads)}`);
+  assert.ok(!elEv.leads.some(l => /sum to/.test(l.message)), 'evidenced fixture total must be consistent so only the elicited lead fires');
+  // Positive control: one observed row from a real source lifts the evidenced-alone lead.
+  const withObserved = derive('el-with-observed.md', readFileSync(join(FX, 'JOBS.elicited-evidenced.md'), 'utf8').replace('| E3 | owner interview | owner interview Q7 | owner | If clients send receipts on time without a reminder, this is not the problem. | elicited (owner) |', '| E3 | interview P1 | 00:06:10 | freelance bookkeeper | > "I chase the same three clients for receipts every month." | observed |'));
+  assert.ok(!lj(withObserved).leads.some(l => /only evidence is elicited/.test(l.message)), 'an observed row beside elicited rows is not "elicited alone"');
+
+  // Revisit by: missing, malformed, and impossible dates lead; a valid date does not.
+  assert.ok(!good.leads.some(l => l.where === 'Revisit'), `good fixture carries Revisit lines: ${JSON.stringify(good.leads)}`);
+  const GOODSRC = readFileSync(join(FX, 'JOBS.good.md'), 'utf8');
+  const noRevisit = lj(derive('no-revisit.md', GOODSRC.replace(/^Revisit by:.*\n/m, '')));
+  assert.ok(noRevisit.leads.some(l => l.rule === 'JOB-03' && l.where === 'Revisit' && /No "Revisit by/.test(l.message)), `missing Revisit by must lead: ${JSON.stringify(noRevisit.leads)}`);
+  for (const [name, v] of [['words', 'next month'], ['slashes', '2027/03/01'], ['impossible', '2027-02-30'], ['empty', '']]) {
+    const badRev = lj(derive(`revisit-${name}.md`, GOODSRC.replace(/^Revisit by:.*$/m, `Revisit by: ${v}`)));
+    assert.ok(badRev.leads.some(l => l.rule === 'JOB-03' && l.where === 'Revisit' && /must be an ISO date/.test(l.message)), `${name}: "${v}" must lead: ${JSON.stringify(badRev.leads)}`);
+  }
+  const noWhen = lj(derive('no-when.md', GOODSRC.replace(/^Revisit when:\n(- .*\n)+/m, '')));
+  assert.ok(noWhen.leads.some(l => l.where === 'Revisit' && /Revisit when/.test(l.message)), `missing Revisit when must lead: ${JSON.stringify(noWhen.leads)}`);
+  // A Revisit line in the body is not the header's.
+  const bodyRevisit = lj(derive('body-revisit.md', GOODSRC.replace(/^Revisit by:.*\n/m, '') + '\nRevisit by: 2027-03-01\n'));
+  assert.ok(bodyRevisit.leads.some(l => l.where === 'Revisit' && /No "Revisit by/.test(l.message)), 'a Revisit by line outside the header block must not count');
+
+  // The template itself carries the exact formats.
+  const tpl = readFileSync(join(HERE, '..', 'assets', 'templates', 'JOBS.md'), 'utf8');
+  assert.match(tpl, /^Revisit by: YYYY-MM-DD$/m);
+  assert.match(tpl, /^Revisit when:$/m);
+  assert.ok(tpl.includes('elicited (owner)'));
+
+  // JOB-12 is a review rule (the built surface is not in JOBS.md) and JOB-13 is critique-only: both must be taught, and
+  // neither may be emitted by the helper.
+  const guidance = JSON.parse(readFileSync(join(HERE, '..', 'assets', 'rules', 'guidance.json'), 'utf8'));
+  const byId = new Map(guidance.rules.map(r => [r.id, r]));
+  assert.equal(byId.get('JOB-11').severity, 'S2');
+  assert.equal(byId.get('JOB-12').severity, 'S2');
+  assert.equal(byId.get('JOB-13').severity, 'S3');
+  assert.equal(guidance.ruleCount, guidance.rules.length);
+  const critiqueRef = readFileSync(join(HERE, '..', 'references', 'critique.md'), 'utf8');
+  const jobsRef = readFileSync(join(HERE, '..', 'references', 'jobs.md'), 'utf8');
+  const workflowRef = readFileSync(join(HERE, '..', 'references', 'workflow.md'), 'utf8');
+  for (const id of ['JOB-12', 'JOB-13']) assert.ok(critiqueRef.includes(`\`${id}\``) && jobsRef.includes(`\`${id}\``), `${id} must be taught in critique.md and jobs.md`);
+  assert.ok(workflowRef.includes('`JOB-12`') && workflowRef.includes('`JOB-13`'), 'workflow.md must route JOB-12 (compose, critique) and JOB-13');
+  const everyLead = [good, bad, el, elObs, elEv, noRevisit].flatMap(r => r.leads.map(l => l.rule));
+  assert.ok(!everyLead.includes('JOB-12') && !everyLead.includes('JOB-13'), 'the helper must not emit the review-only rules');
+
+  // No "optional" wording survives for the jobs stage.
+  for (const f of ['SKILL.md', 'README.md', 'references/jobs.md', 'skills/jobs/SKILL.md', 'assets/templates/FRAME.md', 'assets/templates/DESIGN.md']) {
+    const t = readFileSync(join(HERE, '..', f), 'utf8');
+    assert.ok(!/optional `?jobs|jobs`? \(optional\)|Optional\. Turn evidence|outside the minimum chain|skips `jobs`|Their absence is not a defect/.test(t), `${f} still calls jobs optional`);
+  }
+}
 
 rmSync(work, { recursive: true, force: true });
 console.log('jobs.test.mjs: all assertions passed');

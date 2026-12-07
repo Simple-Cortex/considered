@@ -24,7 +24,7 @@
       "definition": "Craft refinement with no functional impact."
     }
   },
-  "ruleCount": 124,
+  "ruleCount": 126,
   "rules": [
     {
       "id": "HIER-04c",
@@ -890,9 +890,23 @@
     {
       "id": "JOB-11",
       "name": "Jobs carry a falsifier",
-      "severity": "S3",
+      "severity": "S2",
       "check": "Every job statement, main and related, carries one Wrong if line naming the observation that would show this is not the job being hired.",
       "fix": "Add a Wrong if line under the job statement, or drop the job."
+    },
+    {
+      "id": "JOB-12",
+      "name": "Hypotheses never add facts",
+      "severity": "S2",
+      "check": "A hypothesis job record, elicited from the owner or not, may choose and order what the surface shows but never adds a fact. Every product behaviour stated in copy, examples, demo captions, or sample data traces to the brief or PRODUCT.md.",
+      "fix": "Delete the line, or render it as unset or illustrative; do not cite the job record as the source."
+    },
+    {
+      "id": "JOB-13",
+      "name": "Surface reviewed without a job record",
+      "severity": "S3",
+      "check": "A review-only request on an existing surface has no .considered/JOBS.md. Critique reports the missing record and does not block.",
+      "fix": "Run jobs for the product, then frame the surface against the record."
     }
   ]
 }
