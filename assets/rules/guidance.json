@@ -24,7 +24,7 @@
       "definition": "Craft refinement with no functional impact."
     }
   },
-  "ruleCount": 113,
+  "ruleCount": 124,
   "rules": [
     {
       "id": "HIER-04c",
@@ -366,7 +366,7 @@
       "id": "EVAL-03",
       "name": "Gate thresholds",
       "severity": "S1",
-      "check": "Ship requires score of at least 112 of 140, zero S1, at most 2 S2, and D1, D2, D3, D7 each at least 3.",
+      "check": "Ship requires score of at least 120 of 140, zero S1, at most 2 S2, and D1, D2, D3, D7, D8 each at least 3.",
       "fix": "Fix blocking findings before shipping."
     },
     {
@@ -816,6 +816,83 @@
       "severity": "S3",
       "check": "A final zoomed pass confirms every spacing and size value sits on the scale, same-role elements are styled identically everywhere, all-caps labels carry opened tracking, display copy has no widowed last word, and the squint test still resolves primary, secondary, and groupings.",
       "fix": "Fix the drift, re-run the squint test, and re-verify the proximity ratio (HIER-07) and rhythm limit (COMP-18) survived late edits."
+    },
+    {
+      "id": "JOB-01",
+      "name": "Job statements are solution-free",
+      "severity": "S3",
+      "check": "Every job statement is verb plus object plus optional clarifier, and names no product, feature, channel, or technology.",
+      "fix": "Rewrite as the progress the performer seeks; move the solution noun to a surface candidate."
+    },
+    {
+      "id": "JOB-02",
+      "name": "Outcomes are measurable",
+      "severity": "S3",
+      "check": "Every outcome carries a direction (minimize or increase), a metric (time, likelihood, count, effort, error), and an object; no adjectives such as easy, fast, intuitive, or seamless.",
+      "fix": "Replace the adjective with the metric it stands for and cite the evidence that names it."
+    },
+    {
+      "id": "JOB-03",
+      "name": "Job claims cite evidence",
+      "severity": "S3",
+      "check": "Every job, outcome, force, and alternative in JOBS.md cites at least one evidence row, or is labeled estimate and carried as an assumption.",
+      "fix": "Add the E# that supports it, label it estimate with a validation path, or delete it."
+    },
+    {
+      "id": "JOB-04",
+      "name": "Quotes are verbatim and located",
+      "severity": "S1",
+      "check": "Every quoted evidence row is verbatim with a source id and locator; paraphrase is labeled and treated as reported.",
+      "fix": "Restore the exact words from the source, label the row paraphrase, or delete it."
+    },
+    {
+      "id": "JOB-05",
+      "name": "Synthetic never supports",
+      "severity": "S1",
+      "check": "No synthetic material (model-generated interviews, invented personas, simulated responses) supports a claim, a jobs gate score, or a priority.",
+      "fix": "Relabel the row synthetic, remove its citations, and re-score the affected dimensions."
+    },
+    {
+      "id": "JOB-06",
+      "name": "Scores come from responses",
+      "severity": "S3",
+      "check": "Every opportunity number is computed from survey responses with n reported; otherwise the rank column is labeled estimate.",
+      "fix": "Run jobs score on the response file, or replace the number with rank: estimate."
+    },
+    {
+      "id": "JOB-07",
+      "name": "One performer per map",
+      "severity": "S3",
+      "check": "Each job map has exactly one performer; buyers, approvers, operating staff, and daily users are mapped separately.",
+      "fix": "Split the map by performer and assign each outcome to one."
+    },
+    {
+      "id": "JOB-08",
+      "name": "Job vocabulary never renders as copy",
+      "severity": "S3",
+      "check": "In a section explicitly marked as copy, no E#/O#/J# ids, the eight map-lens stage names (Define, Locate, Prepare, Confirm, Execute, Monitor, Modify, Conclude), participant quotes presented as testimony, or outcome statements as copy. A performer ordinary word is not a hit.",
+      "fix": "Render the decision the outcome encodes; keep the vocabulary in JOBS.md and FRAME.md."
+    },
+    {
+      "id": "JOB-09",
+      "name": "Questions trace to outcomes",
+      "severity": "S3",
+      "check": "When JOBS.md exists, every P0 and P1 question names the outcome it serves or states why it is not job-driven, and PS5 and PS8 scores cite their evidence. Accessibility, compliance, security, and legal questions are a constraint class exempt from this rule.",
+      "fix": "Add the O# to the question row, or write not job-driven with a reason."
+    },
+    {
+      "id": "JOB-10",
+      "name": "Mandated contexts map workarounds",
+      "severity": "S3",
+      "check": "When the context is mandated, switching forces are replaced by workarounds, intermediaries, and abandonment, each with evidence or labeled estimate.",
+      "fix": "Add workaround, intermediary, and giving-up rows to Alternatives and rewrite the forces."
+    },
+    {
+      "id": "JOB-11",
+      "name": "Jobs carry a falsifier",
+      "severity": "S3",
+      "check": "Every job statement, main and related, carries one Wrong if line naming the observation that would show this is not the job being hired.",
+      "fix": "Add a Wrong if line under the job statement, or drop the job."
     }
   ]
 }

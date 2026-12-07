@@ -6,6 +6,21 @@
 **Target:** `<workspace-relative target or none>`
 **Status:** ready | blocked
 
+## Job trace (only when `.considered/JOBS.md` exists; otherwise omit this section)
+
+**Performer:** `J#`
+**Job stage:** `<stage>`
+**Outcomes served:** `O#, O#`
+**jobs-score:** `<n>/12` | `<n>/12 (user-accepted)`
+**Inherited assumptions:** `A#` from `JOBS.md`, or none
+**Anti-needs:** `X#` from `JOBS.md`, or none
+**Arrival state:** When `<situational facts from the job story's When clause>`, `<performer>` `<what they bring and where they are>`. Label `hypothesis` when the record is `record: hypothesis`.
+**Exit state:** so I can `<what done looks like from the job story's so-I-can clause>`.
+**Mode from job record:** propose the mode from the candidate's moment: hire (choosing a way) → `persuade`; use (doing it) → `operate` / `analyze` / `read`. State an override and why when the evidence points elsewhere.
+**Break-stage P0 question:** name the stage where the job breaks today (from the job map) and confirm it drives Q1.
+
+When this section is present, also add an **Evidence** column to the brief score table (filled for PS1, PS4, PS5, PS8; cite the `J#`, `O#`, or `E#` that supports each score) and an **Outcome** column to the question inventory (every P0 and P1 question names the `O#` it serves, or states `not job-driven`; accessibility, compliance, security, and legal questions are a `constraint` class, exempt without annotation).
+
 ## Brief score
 
 Score the brief before designing. Each dimension is 0, 1, or 2; the total is out of 16. Below 8, run the brief gate loop in `references/workflow.md` §4 and re-score. Record `brief-score: <n>/16 (user-accepted)` here if the user chose to proceed below 8, and carry each 0-scored dimension as an assumption.
@@ -57,9 +72,19 @@ Write questions in the user's voice. Rank first, then decide what belongs by def
 
 ## Object model
 
+With two or more performers, say whose record each changing action may touch: own, any, or coordinator override.
+
 | Object | Identity | Ranked attributes | States | Relationships | Actions |
 | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |
+
+## Where the evidence disagrees (only when `.considered/JOBS.md` names a split; otherwise omit)
+
+Each named split becomes one surface behaviour, or is carried as an `A#`.
+
+| Split | Who sees it | Who may do it | Behaviour or `A#` |
+| --- | --- | --- | --- |
+|  |  |  |  |
 
 ## Candidate elements and deletions
 

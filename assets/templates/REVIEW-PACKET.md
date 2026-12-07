@@ -32,6 +32,10 @@ Paste the current values or an exact snapshot below. Do not include draft ration
 <paste decision, mode, question inventory, object model, assumptions, and blockers>
 ```
 
+### Job trace (include only when FRAME.md has one)
+
+Copy the Job trace block verbatim: performer, stage, outcomes served with their statements and measures, anti-needs, arrival state, and exit state. Do not include the evidence ledger, quotes, or the jobs rationale. The reviewer judges whether the surface advances the named outcomes for the named performer and stage, not whether the research was right.
+
 ### Structure
 
 ```text

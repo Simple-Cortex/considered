@@ -18,6 +18,7 @@ const ROOT = join(HERE, '..');
 
 const UTILITIES = {
   roll: 'roll.mjs',
+  jobs: 'jobs.mjs',
   inventory: 'inventory.mjs',
   lint: 'lint-source.mjs',
   contract: 'lint-contract.mjs',
@@ -53,10 +54,11 @@ Usage:
   considered --version
 
 Agent skill phases (not CLI utilities):
-  init, frame, structure, compose, critique, subtract, harden, document
+  init, jobs, frame, structure, compose, critique, subtract, harden, document
 
 CLI utilities:
   roll [options]               assign a structure and direction
+  jobs <subcommand> <target>   score survey responses or lint a job record
   inventory [path] [--json]   report an existing design system
   lint <path>                  run static source checks
   contract <file>              validate a contract block

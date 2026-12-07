@@ -270,6 +270,13 @@ await withTempDir(async cwd => {
   else fail(`install --yes exits 2 with no confident default: code ${result.code}, stderr ${result.stderr}`);
 });
 
+// --- jobs helper tests ---
+{
+  const jobsResult = await run('..' + '/tests/jobs.test.mjs');
+  if (jobsResult.code === 0) pass('jobs helper tests');
+  else fail(`jobs helper tests: ${jobsResult.stderr || jobsResult.stdout}`);
+}
+
 if (failed) {
   console.error(`\n${failed} test failure(s).`);
   process.exit(1);

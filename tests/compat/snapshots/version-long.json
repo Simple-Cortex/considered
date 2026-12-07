@@ -5,8 +5,8 @@
     "--version"
   ],
   "exit_code": 0,
-  "stdout": "0.8.1\n",
+  "stdout": "0.9.0\n",
   "stderr": "",
-  "stdout_sha256": "aaf6721dc37c40b4233accfc081f25776ff3bd1d2a4b9d5cea760d1c2cf86665",
+  "stdout_sha256": "9d8c94f1ad3ea96b1e2ac4914fda4cb93c76b4a3e0d8cc6dd8976d6c0b227d15",
   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

@@ -27,7 +27,7 @@ const OUT_PATH = 'assets/principles-index.json';
 // Prefixes that are not composition guidance:
 //   EVAL  evaluation harness (scoring and judging the build, not building it)
 //   LOOP  chain process gates (no code before the gate, artifact IDs, produced artifacts)
-const EXCLUDED_PREFIXES = new Set(['EVAL', 'LOOP']);
+const EXCLUDED_PREFIXES = new Set(['EVAL', 'LOOP', 'JOB']);
 
 // Mode families. Anything not listed applies to every mode.
 const PREFIX_MODES = {

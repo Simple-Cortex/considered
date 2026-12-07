@@ -8,7 +8,29 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries describe user-visible changes. See `docs/changelog-policy.md` for what
 belongs here and what stays in the development log.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-07
+
+### Added
+
+- `jobs` stage: an optional step before `frame` that turns interview notes, tickets, surveys, or observations into a product-level job record, `.considered/JOBS.md`. It runs when research or a requested job is available; a run that skips it is unchanged.
+- `JOBS.md` is an evidence ledger. Every claim is either an evidenced record (traceable to quoted source material) or a hypothesis record (stated as a guess, with the research that would settle it). Hypothesis is the default when evidence is thin.
+- Per-performer job maps: each person who performs the job gets their own map instead of a blended one, with outcomes, anti-needs (what the design must not do to them), and a `Wrong if:` line naming the observation that would show the record is mistaken.
+- Interview plan template for gathering the evidence a hypothesis record still lacks.
+- `considered jobs lint [--sources] [--gate] [--fix-total]`: checks a `JOBS.md` for invented quotes, unfilled evidence rows, and gate scores that do not add up; `--sources` verifies quotes against the supplied material, `--gate` enforces the jobs gate, and `--fix-total` rewrites the gate total as the sum of its parts.
+
+### Changed
+
+- `frame` and `structure` read `JOBS.md` when it exists. Two performers each get a place on the main view; a P0 question carries exactly one outcome; where performers disagree, the disagreement becomes stated behaviour, including who may change whose record.
+- Prominence anti-needs cap the tier a surface element can take, and at equal evidence an everyday outcome outranks a rare one.
+- The `jobs` rules ship as provisional (S3 leads), except `JOB-04` and `JOB-05`, the honesty rules, which are S1.
+
+### Known limitations
+
+- With no research (a hypothesis record), a persuade page can under-show the price or start an interactive price check empty. Check that the first viewport carries the price.
+
+### Fixed
+
+- `references/critique.md` and rule `EVAL-03` now state the ship gate the policy file executes: a weighted score of at least 120 and a floor of 3 on five dimensions (D1, D2, D3, D7, D8). They still said 112 and four floors, left over from before the 2026-08-03 calibration in `assets/rules/gate.json`. The Revise band moves to 84 to 119 to match.
 
 ## [0.8.1] - 2026-10-20
 

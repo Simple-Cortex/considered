@@ -8,6 +8,8 @@ Considered turns the chain a senior product designer uses into durable artifacts
 human decision -> questions -> zones -> hierarchy -> action scopes -> composition -> independent review
 ```
 
+When research or a requested job is available, an optional `jobs` stage runs first and the chain reads `jobs -> frame -> structure -> compose -> critique -> document`. It turns interview notes, tickets, or observations into a product-level job record (`.considered/JOBS.md`) that separates evidenced claims from hypotheses, so `frame` ranks its questions from an observed need instead of a guessed one. A run that skips it is still complete.
+
 It is for consequential UI work where a wrong information structure, focal point, or action treatment changes what a person can decide or do. It intentionally skips isolated copy, spacing, and token fixes with no structural impact.
 
 ---
@@ -51,6 +53,7 @@ write its artifact before the next may start:
 | Phase | What the agent does | Durable output |
 | --- | --- | --- |
 | `init` | Records what the product is, for whom, and what it must never do | `.considered/PRODUCT.md` |
+| `jobs` (optional) | Turns research into a product-level job record: who performs the job, the outcome they want, what would make the design wrong | `JOBS.md` |
 | `frame` | Names the human decision the surface serves, inventories the questions it must answer, ranks them | `FRAME.md` |
 | `structure` | Receives an assigned structural hand (see below), maps zones, hierarchy tiers, and action scopes, and signs a contract | `STRUCTURE.md`, `CONTRACT.md` |
 | `compose` | Builds the surface inside that contract | the target surface or a portable spec |
@@ -91,7 +94,7 @@ plain JSON and Markdown, a design team can extend it: house rules ride
 alongside the built-in ones and are enforced the same way.
 
 **Developers who ship UI without a designer.** The skill carries the judgment
-you would otherwise have to source: 193 rules distilled from design practice
+you would otherwise have to source: 204 rules distilled from design practice
 and from measured failures, routed to the moment they apply — persuasion rules
 when composing a pricing page, density rules in a data workspace, honesty
 rules everywhere. You do not read the corpus; the workflow surfaces the
@@ -130,7 +133,7 @@ evals/                       frozen scenarios, the matched-evaluation harness, b
 
 ### The rule corpus
 
-193 rules across five manifests, split by what can honestly enforce them:
+204 rules across five manifests, split by what can honestly enforce them:
 
 - **Contract rules** validate `CONTRACT.md` mechanically — tiers, action
   scopes, roll provenance. High confidence, machine-checked.
@@ -199,10 +202,9 @@ findings.
 
 ### The matched evaluation: m0-001
 
-Ten scenarios, both conditions built by the same model (`claude-sonnet-5`,
-one invocation each), reviewed blind by three model reviewers per scenario
-(`claude-opus`, `claude-fable-5`, `claude-sonnet-5`) on rebuilt, leak-checked
-packets. Reviewers are models, not humans; with ten scenarios, treat every
+Ten scenarios, both conditions built by the same model (one invocation
+each), reviewed blind by three model reviewers per scenario on rebuilt,
+leak-checked packets. Reviewers are models, not humans; with ten scenarios, treat every
 number below as descriptive, not conclusive.
 
 | Metric | Baseline | Considered | Comparison | Denominator |
@@ -423,7 +425,7 @@ npm run eval -- --condition considered --evaluation-id m0-001 --out evals/result
 
 ## Status
 
-**v0.8.1.** The corpus is at 193 rules (167 → 193 since v0.3.0, every mint evidence-driven and documented in `CHANGELOG.md`), the blind gold-standard panel pipeline is included, and the ship gate is calibrated against the first evaluation's review distribution. The workflow, deterministic direction assignment, validators, independent-review packet, fixtures, and matched evaluation harness are included, and both complete matched evaluations have been collected, blind-reviewed, and validated: `m0-001` (the honesty deficit found and named) and `m0-002` (the deficit closed at parity while the preference margin held). Both records — metrics, all sixty anonymized review forms, and every harness incident — are published in `evals/results/m0-001/` and `evals/results/m0-002/`. The Rust accelerator serves validated contract, gate, inventory, lint, asset-validation, roll, lifecycle, and compact-output shapes; malformed legacy grammar stays on the byte-compatible Node fallback. The versioned [engine capability matrix](assets/templates/engine-capabilities.json) is the authority for selection and exceptions.
+**v0.9.0.** The corpus is at 204 rules (167 → 204 since v0.3.0, every mint evidence-driven and documented in `CHANGELOG.md`), the blind gold-standard panel pipeline is included, and the ship gate is calibrated against the first evaluation's review distribution. The workflow, deterministic direction assignment, validators, independent-review packet, fixtures, and matched evaluation harness are included, and both complete matched evaluations have been collected, blind-reviewed, and validated: `m0-001` (the honesty deficit found and named) and `m0-002` (the deficit closed at parity while the preference margin held). Both records — metrics, all sixty anonymized review forms, and every harness incident — are published in `evals/results/m0-001/` and `evals/results/m0-002/`. The Rust accelerator serves validated contract, gate, inventory, lint, asset-validation, roll, lifecycle, and compact-output shapes; malformed legacy grammar stays on the byte-compatible Node fallback. The versioned [engine capability matrix](assets/templates/engine-capabilities.json) is the authority for selection and exceptions.
 
 ## Attribution
 

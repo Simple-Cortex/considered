@@ -1,6 +1,6 @@
 {
   "$schema": "considered-runtime-manifest/v1",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Authority for installed skill files. Everything listed here is included in the runtime skill package. Everything not listed is excluded.",
   "include": [
     "SKILL.md",
@@ -14,6 +14,7 @@
     "scripts/lint-source.mjs",
     "scripts/inventory.mjs",
     "scripts/roll.mjs",
+    "scripts/jobs.mjs",
     "scripts/gate.mjs",
     "scripts/validate-assets.mjs",
     "scripts/lint-render.mjs",

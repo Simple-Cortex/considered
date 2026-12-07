@@ -79,11 +79,14 @@ Route every request as the tuple:
 <stage command> x <one mode> x <surface route>
 ```
 
+`init` and `jobs` are product-level; they route without a mode or surface.
+
 ### Stage branch
 
 | Stage | Core reference | Additional reference only when needed |
 | --- | --- | --- |
 | init | this workflow, `PRODUCT.md` template | existing source and inventory output |
+| jobs | `references/jobs.md`, `JOBS.md` template | `jobs-mandated.md` when mandated; `INTERVIEW-PLAN.md` template below the jobs gate |
 | frame | this workflow, `FRAME.md` template | `ia.md`, `forms.md`, `modes.md` only if evidence is ambiguous |
 | structure | this workflow, `STRUCTURE.md` and contract templates | `ia.md`, `hierarchy.md`, `actions.md` |
 | compose | this workflow, the structure artifacts, `craft.md`, `accessibility.md` | mode reference, `forms.md`, `states.md`, `actions.md` as triggered by the actual surface; `design-system-evidence.md` when selecting an installed library component; `assets/principles-index.json` (filtered to the current mode, step 2) |
@@ -109,7 +112,7 @@ Route every request as the tuple:
 | page | one independently navigable view | Run the full chain and give it one P0 and one mode. |
 | flow | a bounded multi-step task or form | Map steps, entry, exit, recovery, and per-step action scope. Read `forms.md`. |
 | component | a reusable or embedded unit | Inherit the parent product, mode, and hierarchy. Create its own FRAME and CONTRACT only if it owns an independent decision or primary action. Otherwise document its parent link in `STRUCTURE.md`. |
-| existing | an implemented page, flow, or component is being changed or audited | Read the target and inventory before changing it. Preserve proven system conventions unless the request explicitly redesigns them. Use a comment wrapper if safe, otherwise a sidecar. |
+| existing | an implemented page, flow, or component is being changed or audited | Read the target and inventory before changing it. Preserve proven system conventions unless the request explicitly redesigns them. Use a comment wrapper if safe, otherwise a sidecar. When `.considered/JOBS.md` exists, add a job coverage table: which stages and outcomes the surface serves, and where it breaks. |
 
 `specification-only` is a delivery variant of any route. It writes the same `.considered/` artifacts and a portable layout/state specification rather than source code. `review-only` runs `critique` without changing the target.
 
@@ -150,6 +153,7 @@ The canonical CLI for every command below is `node <skill-dir>/bin/considered.mj
 5. Create six to twelve user-voice questions when the surface is broad; use a compact set for a focused component. Give each a decision, frequency, and P0 to P4 tier.
 6. Build the object model and tag every candidate element to a question. Delete or disclose orphans.
 7. Write assumptions and blockers. Do not wait on nonblocking gaps.
+8. When `.considered/JOBS.md` exists, write the Job trace, arrival and exit states, propose the mode from the hire/use moment, and confirm the break stage drives Q1 (with two break stages, name which holds P0 and place the other on the same view or split the surface; a P0 question serves one outcome). Turn each named split in the evidence into a row of 'Where the evidence disagrees'. See `references/jobs.md` §11–§11b.
 
 #### Brief gate loop
 
@@ -208,7 +212,7 @@ The ladder never rises: a weaker review is labeled, not upgraded, and no rung cl
 ### `subtract`
 
 1. Remove only. Do not add components, copy, controls, or visual treatment.
-2. Start with elements that fail the question trace, compete with P0, duplicate another element, or belong in disclosure.
+2. Start with elements that fail the question trace, compete with P0, duplicate another element, or belong in disclosure. When `.considered/JOBS.md` exists, a `Q#` serving no `O#` and not marked `not job-driven` (and not a constraint-class question) is also a removal candidate.
 3. Update the deleted list and contract if structure changes (`LOOP-04`, declare deletions: a removal is recorded, never silent). Mark any prior review stale.
 4. Return to `critique` when a removal changes hierarchy or action scope.
 
@@ -218,13 +222,15 @@ The ladder never rises: a weaker review is labeled, not upgraded, and no rung cl
 2. Verify zero, one, many, very many, negative, null, and long strings.
 3. Specify default, hover, focus, active, loading, disabled, success where relevant, and error behavior for each action.
 4. Ask only when unknown risk or a regulated/accessibility constraint would make a safe treatment impossible to infer. Otherwise record an assumption and implement the conservative reversible path.
-5. Mark review stale and route to fresh `critique`.
+5. When `.considered/JOBS.md` exists, answer every anxiety force `F#` with an element (preview, undo, status, reassurance) or disclose it unanswered; treat anti-needs `X#` as state and extreme checks; an anti-need about prominence also caps the tier of the element it governs in `structure`, and the P0 element may not restate it. A hypothesis-sourced feeling is never a hard requirement.
+6. Mark review stale and route to fresh `critique`.
 
 ### `document`
 
 1. Consolidate the current system into `DESIGN.md`: decision, route, P0 to P4, zones, actions, components or tokens, states, responsive behavior, contract location, assumptions, and current review gate.
 2. Link only workspace-relative paths. Never require chat history or a host-specific feature to reuse the record.
 3. Distinguish verified facts from assumptions and note review limitations.
+4. When `.considered/JOBS.md` exists, record outcomes served (with measures, signals, and acceptance checks) and an optional build hand-off in `DESIGN.md`. Candidate labels come from observed or measured verbatims only; see `references/jobs.md` §11–§11b.
 
 ## 5. Portable all-host fallback
 

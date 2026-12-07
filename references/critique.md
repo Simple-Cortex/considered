@@ -152,11 +152,11 @@ Score anchors: 0 absent (not considered at all), 1 attempted but fundamentally w
 
 | Outcome | Conditions |
 | --- | --- |
-| **Ship** | Weighted score >= 112 (80%), zero S1, at most 2 S2, and D1, D2, D3, D7 each >= 3 |
-| **Revise** | Weighted score 84 to 111, or any dimension at 2, with a concrete fix list |
+| **Ship** | Weighted score >= 120 (86%), zero S1, at most 2 S2, and D1, D2, D3, D7, D8 each >= 3 |
+| **Revise** | Weighted score 84 to 119, or any dimension at 2, with a concrete fix list |
 | **Redesign** | Weighted score <= 83, or D1 or D2 <= 1, or more than 4 S2 findings |
 
-D1, D2, D3, D7 are floor-gated: purpose, architecture, hierarchy, and accessibility cannot be compensated for by strength elsewhere. A beautiful, accessible dashboard that answers the wrong question is worth less than an ugly one that answers the right one.
+D1, D2, D3, D7, D8 are floor-gated: purpose, architecture, hierarchy, accessibility, and craft cannot be compensated for by strength elsewhere. A beautiful, accessible dashboard that answers the wrong question is worth less than an ugly one that answers the right one.
 
 ---
 
