@@ -5,8 +5,8 @@
     "-v"
   ],
   "exit_code": 0,
-  "stdout": "0.10.0\n",
+  "stdout": "0.10.1\n",
   "stderr": "",
-  "stdout_sha256": "dc24feb5bd35084d8ae32a4eafbec12352707d4662401fcbcc9bbd696cde77a9",
+  "stdout_sha256": "f4d439e0b523208a09d13862c16820cc3028fd94417310ce1d53a31d14d6a2c4",
   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 }

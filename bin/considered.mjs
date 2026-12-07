@@ -487,7 +487,10 @@ const nativeBinary = native.binary;
 // 'native_not_selected' (command not eligible for delegation) and
 // 'manual_unavailable' (no node fallback) must NOT trigger the notice.
 const NATIVE_MISSING_REASONS = new Set(['native_missing', 'native_probe_failed', 'native_protocol_incompatible']);
-if (!nativeBinary && NATIVE_MISSING_REASONS.has(native.reason) && !process.env.CONSIDERED_RS_BIN && process.env.CONSIDERED_QUIET_NATIVE !== '1' && !envelope && !globalJson) {
+// Any JSON request (global or per-utility `--json`, `--format ...json`) also suppresses it.
+const rawArgs = process.argv.slice(2);
+const anyJson = rawArgs.includes('--json') || rawArgs.some((a, i) => (a === '--format' && /json/.test(rawArgs[i + 1] || '')) || /^--format=.*json/.test(a));
+if (!nativeBinary && NATIVE_MISSING_REASONS.has(native.reason) && !process.env.CONSIDERED_RS_BIN && process.env.CONSIDERED_QUIET_NATIVE !== '1' && !envelope && !globalJson && !anyJson) {
   const today = new Date().toISOString().slice(0, 10);
   const sentinel = join(tmpdir(), `considered-native-notice-${today}`);
   try {

@@ -8,6 +8,13 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries describe user-visible changes. See `docs/changelog-policy.md` for what
 belongs here and what stays in the development log.
 
+## [0.10.1] - 2026-12-07
+
+### Fixed
+
+- The CI check escapes text it reports in GitHub annotations and the step summary, so a file name in a pull request cannot start its own workflow command or break the summary table.
+- The once-a-day companion notice stays quiet on any JSON request, including a command's own `--json` flag.
+
 ## [0.10.0] - 2026-12-07
 
 ### Added

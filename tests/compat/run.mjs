@@ -36,6 +36,8 @@ function run(args, opts = {}) {
   return new Promise(resolve => {
     const child = spawn(process.execPath, [BIN, ...args], {
       cwd: ROOT,
+      // The once-a-day companion notice is for people; snapshots pin exact stderr.
+      env: { ...process.env, CONSIDERED_QUIET_NATIVE: '1' },
       stdio: ['pipe', 'pipe', 'pipe']
     });
     let stdout = '', stderr = '';

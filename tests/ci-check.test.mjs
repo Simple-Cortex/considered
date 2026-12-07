@@ -354,3 +354,20 @@ describe('ci-check C2: no tokens in trace', () => {
     } finally { clean(dir); }
   });
 });
+
+describe('ci-check: annotation escaping', () => {
+  it('escapes newlines so file names cannot start a workflow command', () => {
+    const dir = makeTmp();
+    try {
+      const surface = 'a\n::notice::injected';
+      mkdirSync(join(dir, '.considered', surface), { recursive: true });
+      writeFileSync(join(dir, '.considered', surface, 'FRAME.md'), frameWithTrace('**Performer:** `J1`\n'));
+      const result = run(['--root', dir], { GITHUB_ACTIONS: 'true' });
+      assert.equal(result.code, 1);
+      const commands = result.stderr.split('\n').filter(l => l.startsWith('::'));
+      assert.ok(commands.length > 0, 'should write at least one annotation');
+      for (const line of commands) assert.match(line, /^::(error|warning) /);
+      assert.ok(!/^::notice::/m.test(result.stderr), 'injected command must not reach its own line');
+    } finally { clean(dir); }
+  });
+});

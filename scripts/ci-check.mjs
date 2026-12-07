@@ -268,13 +268,19 @@ if (format === 'json') {
 
 /* ---------- GitHub step summary ---------- */
 
+// Messages quote repository files a pull request can change; escape them so they cannot
+// start a workflow command or break the summary table (same encoding as the Actions toolkit).
+const escData = v => String(v ?? '').replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escProp = v => escData(v).replace(/:/g, '%3A').replace(/,/g, '%2C');
+const cell = v => String(v ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+
 if (process.env.GITHUB_STEP_SUMMARY) {
   const lines = ['## Considered design records', ''];
   lines.push('| Status | Check | Problem | How to fix |');
   lines.push('| --- | --- | --- | --- |');
   for (const item of allItems) {
     const status = item.status === 'fail' ? 'FAIL' : 'WARN';
-    lines.push(`| ${status} | ${item.check} | ${item.message} | ${item.fix || ''} |`);
+    lines.push(`| ${status} | ${cell(item.check)} | ${cell(item.message)} | ${cell(item.fix)} |`);
   }
   lines.push('');
   if (ok) lines.push('All checks passed.');
@@ -286,9 +292,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 
 for (const item of allItems) {
   if (item.status === 'fail' && mode === 'fail') {
-    console.error(`::error title=Considered ${item.check}::${item.message}`);
+    console.error(`::error title=${escProp(`Considered ${item.check}`)}::${escData(item.message)}`);
   } else if (item.status === 'warn' || (item.status === 'fail' && mode === 'warn')) {
-    console.error(`::warning title=Considered ${item.check}::${item.message}`);
+    console.error(`::warning title=${escProp(`Considered ${item.check}`)}::${escData(item.message)}`);
   }
 }
 
