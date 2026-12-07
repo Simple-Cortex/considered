@@ -1,6 +1,6 @@
 {
   "$schema": "considered-principles/v2",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "source": "assets/rules/guidance.json",
   "excludedPrefixes": [
     "EVAL",

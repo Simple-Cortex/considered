@@ -8,6 +8,18 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries describe user-visible changes. See `docs/changelog-policy.md` for what
 belongs here and what stays in the development log.
 
+## [0.9.1] - 2026-12-07
+
+### Changed
+
+- Stated facts a visitor checks when deciding (price, platform, size limit) now appear whole in the first viewport, not only behind an input or later on the page.
+- A guess in a hypothesis job record can reorder stated facts but never hide one.
+- The first-viewport price rule now covers any persuade page whose brief states a price, and a price lookup opens with a typical value filled in.
+
+### Known limitations
+
+- On a page with no research, an example or demo can still describe how a feature behaves beyond the supplied facts. Check example captions against the brief.
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

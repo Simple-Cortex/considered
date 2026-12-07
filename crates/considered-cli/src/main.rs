@@ -2165,7 +2165,7 @@ mod tests {
     #[test]
     fn version_matches_package() {
         let version = env!("CARGO_PKG_VERSION");
-        assert_eq!(version, "0.9.0");
+        assert_eq!(version, "0.9.1");
     }
 
     #[test]

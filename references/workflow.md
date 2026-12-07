@@ -153,7 +153,7 @@ The canonical CLI for every command below is `node <skill-dir>/bin/considered.mj
 5. Create six to twelve user-voice questions when the surface is broad; use a compact set for a focused component. Give each a decision, frequency, and P0 to P4 tier.
 6. Build the object model and tag every candidate element to a question. Delete or disclose orphans.
 7. Write assumptions and blockers. Do not wait on nonblocking gaps.
-8. When `.considered/JOBS.md` exists, write the Job trace, arrival and exit states, propose the mode from the hire/use moment, and confirm the break stage drives Q1 (with two break stages, name which holds P0 and place the other on the same view or split the surface; a P0 question serves one outcome). Turn each named split in the evidence into a row of 'Where the evidence disagrees'. See `references/jobs.md` §11–§11b.
+8. When `.considered/JOBS.md` exists, write the Job trace, arrival and exit states, propose the mode from the hire/use moment, and confirm the break stage drives Q1 and that every supplied fact checked there (price, platform, size limit) shows whole in the first viewport (with two break stages, name which holds P0 and place the other on the same view or split the surface; a P0 question serves one outcome). Turn each named split in the evidence into a row of 'Where the evidence disagrees'. See `references/jobs.md` §11–§11b.
 
 #### Brief gate loop
 
