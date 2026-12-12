@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag to build, e.g. v0.10.1"
+        required: true
+        type: string
 
 jobs:
   build:
@@ -16,7 +22,7 @@ jobs:
         include:
           - runner: macos-14
             target: aarch64-apple-darwin
-          - runner: macos-13
+          - runner: macos-14
             target: x86_64-apple-darwin
           - runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
@@ -25,8 +31,12 @@ jobs:
           - runner: windows-latest
             target: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.runner }}
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
 
       - name: Install Rust target
         run: rustup target add ${{ matrix.target }}
@@ -56,7 +66,7 @@ jobs:
       - name: Create or view release
         shell: bash
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --notes "Prebuilt considered-rs binaries." || gh release view "$GITHUB_REF_NAME"
+          gh release view "$RELEASE_TAG" || gh release create "$RELEASE_TAG" --verify-tag --notes "Prebuilt considered-rs binaries." || gh release view "$RELEASE_TAG"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -64,7 +74,7 @@ jobs:
         if: matrix.runner != 'windows-latest'
         shell: bash
         run: |
-          gh release upload "$GITHUB_REF_NAME" considered-rs-${{ matrix.target }}.tar.gz considered-rs-${{ matrix.target }}.tar.gz.sha256 --clobber
+          gh release upload "$RELEASE_TAG" considered-rs-${{ matrix.target }}.tar.gz considered-rs-${{ matrix.target }}.tar.gz.sha256 --clobber
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -72,6 +82,6 @@ jobs:
         if: matrix.runner == 'windows-latest'
         shell: bash
         run: |
-          gh release upload "$GITHUB_REF_NAME" considered-rs-${{ matrix.target }}.zip considered-rs-${{ matrix.target }}.zip.sha256 --clobber
+          gh release upload "$RELEASE_TAG" considered-rs-${{ matrix.target }}.zip considered-rs-${{ matrix.target }}.zip.sha256 --clobber
         env:
           GH_TOKEN: ${{ github.token }}
